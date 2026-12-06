@@ -63,7 +63,7 @@ Shader "Shadows/Flat Color Sprite Mask"
             fixed4 frag(v2f input) : SV_Target
             {
                 fixed spriteAlpha = tex2D(_MainTex, input.uv).a;
-                clip(spriteAlpha - 0.01);
+                clip(spriteAlpha - 0.98);
                 return fixed4(_ShadowColor.rgb, _ShadowColor.a * spriteAlpha);
             }
             ENDCG
