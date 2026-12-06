@@ -20,6 +20,16 @@ Shader "Shadows/Flat Color Sprite Mask"
         ZWrite Off
         Blend SrcAlpha OneMinusSrcAlpha
 
+        // Только первая тень закрашивает пиксель; пересечения не суммируют прозрачность.
+        Stencil
+        {
+            Ref 128
+            ReadMask 128
+            WriteMask 128
+            Comp NotEqual
+            Pass Replace
+        }
+
         Pass
         {
             CGPROGRAM
@@ -53,6 +63,7 @@ Shader "Shadows/Flat Color Sprite Mask"
             fixed4 frag(v2f input) : SV_Target
             {
                 fixed spriteAlpha = tex2D(_MainTex, input.uv).a;
+                clip(spriteAlpha - 0.01);
                 return fixed4(_ShadowColor.rgb, _ShadowColor.a * spriteAlpha);
             }
             ENDCG
