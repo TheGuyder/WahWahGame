@@ -2826,7 +2826,7 @@ MonoBehaviour:
   sunsetHour: 18
   fullNightStartHour: 20
   fullNightEndHour: 4
-  secondsPerGameDay: 200
+  secondsPerGameDay: 50
   lightingColor:
     serializedVersion: 2
     key0: {r: 1, g: 1, b: 1, a: 1}
@@ -3031,9 +3031,9 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  nightOverlayColor: {r: 0.025, g: 0.045, b: 0.13, a: 1}
+  nightOverlayColor: {r: 0.01512994, g: 0.04726872, b: 0.18867922, a: 1}
   maximumNightOpacity: 0.9
-  globalLight: {fileID: 0}
+  globalLight: {fileID: 619394801}
   addShadowsToAllSprites: 1
   shadowScanInterval: 1
   shadowSortingLayer: 
@@ -3050,6 +3050,7 @@ MonoBehaviour:
   shadowOffsetPerLength: 0.5
   twilightHours: 1
   shadowMaterial: {fileID: 0}
+  nightOverlayTemplate: {fileID: 0}
 --- !u!1 &1780393503
 GameObject:
   m_ObjectHideFlags: 0

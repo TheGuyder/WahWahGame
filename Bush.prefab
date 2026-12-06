@@ -61,7 +61,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 10754, guid: 0000000000000000f000000000000000, type: 0}
+  - {fileID: -876546973899608171, guid: 46b6d7cffff24dc4db7ca9f766b5627e, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -109,12 +109,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
   shadowMode: 0
   customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
   flatColorMaterial: {fileID: 0}
   customSpriteMaterial: {fileID: 0}
   shadowColor: {r: 0.03, g: 0.08, b: 0.18, a: 1}
   shadowSortingLayer: Shadows
   orderInLayer: 0
-  shadowLayerName: Shadow
   noonLength: 0.08
   horizonLength: 2.8
   noonWidth: 0.45
@@ -243,12 +243,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
   shadowMode: 0
   customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
   flatColorMaterial: {fileID: 0}
   customSpriteMaterial: {fileID: 0}
   shadowColor: {r: 0.03, g: 0.08, b: 0.18, a: 1}
   shadowSortingLayer: Shadows
   orderInLayer: 0
-  shadowLayerName: Shadow
   noonLength: 0.08
   horizonLength: 2.8
   noonWidth: 0.45
@@ -363,12 +363,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
   shadowMode: 0
   customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
   flatColorMaterial: {fileID: 0}
   customSpriteMaterial: {fileID: 0}
   shadowColor: {r: 0.03, g: 0.08, b: 0.18, a: 1}
   shadowSortingLayer: Shadows
   orderInLayer: 0
-  shadowLayerName: Shadow
   noonLength: 0.08
   horizonLength: 2.8
   noonWidth: 0.45
@@ -437,7 +437,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 10754, guid: 0000000000000000f000000000000000, type: 0}
+  - {fileID: -876546973899608171, guid: 46b6d7cffff24dc4db7ca9f766b5627e, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -485,12 +485,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
   shadowMode: 0
   customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
   flatColorMaterial: {fileID: 0}
   customSpriteMaterial: {fileID: 0}
   shadowColor: {r: 0.03, g: 0.08, b: 0.18, a: 1}
   shadowSortingLayer: Shadows
   orderInLayer: 0
-  shadowLayerName: Shadow
   noonLength: 0.08
   horizonLength: 2.8
   noonWidth: 0.45
@@ -573,7 +573,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 10754, guid: 0000000000000000f000000000000000, type: 0}
+  - {fileID: -876546973899608171, guid: 46b6d7cffff24dc4db7ca9f766b5627e, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -621,12 +621,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
   shadowMode: 0
   customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
   flatColorMaterial: {fileID: 0}
   customSpriteMaterial: {fileID: 0}
   shadowColor: {r: 0.03, g: 0.08, b: 0.18, a: 1}
   shadowSortingLayer: Shadows
   orderInLayer: 0
-  shadowLayerName: Shadow
   noonLength: 0.08
   horizonLength: 2.8
   noonWidth: 0.45
@@ -755,12 +755,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
   shadowMode: 0
   customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
   flatColorMaterial: {fileID: 0}
   customSpriteMaterial: {fileID: 0}
   shadowColor: {r: 0.03, g: 0.08, b: 0.18, a: 1}
   shadowSortingLayer: Shadows
   orderInLayer: 0
-  shadowLayerName: Shadow
   noonLength: 0.08
   horizonLength: 2.8
   noonWidth: 0.45
@@ -829,7 +829,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 10754, guid: 0000000000000000f000000000000000, type: 0}
+  - {fileID: -876546973899608171, guid: 46b6d7cffff24dc4db7ca9f766b5627e, type: 3}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -877,12 +877,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
   shadowMode: 0
   customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
   flatColorMaterial: {fileID: 0}
   customSpriteMaterial: {fileID: 0}
   shadowColor: {r: 0.03, g: 0.08, b: 0.18, a: 1}
   shadowSortingLayer: Shadows
   orderInLayer: 0
-  shadowLayerName: Shadow
   noonLength: 0.08
   horizonLength: 2.8
   noonWidth: 0.45
@@ -1120,12 +1120,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
   shadowMode: 0
   customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
   flatColorMaterial: {fileID: 0}
   customSpriteMaterial: {fileID: 0}
   shadowColor: {r: 0.03, g: 0.08, b: 0.18, a: 1}
   shadowSortingLayer: Shadows
   orderInLayer: 0
-  shadowLayerName: Shadow
   noonLength: 0.08
   horizonLength: 2.8
   noonWidth: 0.45
