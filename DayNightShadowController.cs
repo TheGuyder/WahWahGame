@@ -63,6 +63,8 @@ public class DayNightShadowController : MonoBehaviour
     [SerializeField] private float twilightHours = 1f;
     [Tooltip("Материал с шейдером Shadows/Flat Color Sprite Mask. Создаётся автоматически, если не назначен.")]
     [SerializeField] private Material shadowMaterial;
+    [Tooltip("Шаблон шейдера затемнения. Если не назначен, загружается из Resources/NightOverlay.")]
+    [SerializeField] private Material nightOverlayTemplate;
 
     private Camera overlayCamera;
     private SpriteRenderer overlayRenderer;
@@ -215,10 +217,15 @@ public class DayNightShadowController : MonoBehaviour
             return;
         }
 
-        Shader spriteShader = Shader.Find("WahWah/2D Night Overlay With Campfire Cutouts");
+        if (nightOverlayTemplate == null)
+            nightOverlayTemplate = Resources.Load<Material>("NightOverlay");
+
+        Shader spriteShader = nightOverlayTemplate != null
+            ? nightOverlayTemplate.shader
+            : Shader.Find("WahWah/2D Night Overlay With Campfire Cutouts");
         if (spriteShader == null)
         {
-            Debug.LogWarning("Не найден шейдер WahWah/2D Night Overlay With Campfire Cutouts.", this);
+            Debug.LogWarning("Не найден материал или шейдер ночного затемнения.", this);
             return;
         }
 
@@ -233,7 +240,9 @@ public class DayNightShadowController : MonoBehaviour
             1f
         );
 
-        overlayMaterial = new Material(spriteShader);
+        overlayMaterial = nightOverlayTemplate != null
+            ? new Material(nightOverlayTemplate)
+            : new Material(spriteShader);
         GameObject overlayObject = new GameObject("Day Night Screen Overlay");
         overlayObject.transform.SetParent(overlayCamera.transform, false);
 
