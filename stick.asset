@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55641beef20a94ba98945479d7deb89f, type: 3}
+  m_Name: stick
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  itemName: stick
+  icon: {fileID: 1818551544000232722, guid: 3f50ac2bc45fb48889b9ce2940c6078b, type: 3}
+  maxStackSize: 99
+  worldPrefab: {fileID: 8758803227055530095, guid: 7d30268bede1e4ba48e6634d2d9599e6, type: 3}
+  handSprite: {fileID: 2752962033110936825, guid: 3f50ac2bc45fb48889b9ce2940c6078b, type: 3}
+  isPlaceable: 1
+  placedPrefab: {fileID: 8758803227055530095, guid: 7d30268bede1e4ba48e6634d2d9599e6, type: 3}
+  isLog: 0
+  attackDamage: 1
+  description: 

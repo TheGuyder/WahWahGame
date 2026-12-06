@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c8bfb3ca7433e49839a25efc684052b8, type: 3}
+  m_Name: Peach
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  itemName: Peach
+  icon: {fileID: -970143317, guid: 814166f7a1bd441688dc82a11fbdf912, type: 3}
+  maxStackSize: 3
+  worldPrefab: {fileID: 1860614763856941736, guid: 6a709d77b779c4774aa640fa89460f60, type: 3}
+  handSprite: {fileID: -2127330557, guid: 814166f7a1bd441688dc82a11fbdf912, type: 3}
+  isPlaceable: 1
+  placedPrefab: {fileID: 0}
+  isLog: 0
+  description: 'Super peach fruit
+
+'

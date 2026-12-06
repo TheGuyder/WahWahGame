@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c8bfb3ca7433e49839a25efc684052b8, type: 3}
+  m_Name: log4
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  itemName: Log
+  icon: {fileID: 9134110382716586, guid: 443f842f7260b4feeb2c8fe8dfd0b5d9, type: 3}
+  maxStackSize: 3
+  worldPrefab: {fileID: 5303365996351950487, guid: 111f57c22ce994286953709b7c212c94, type: 3}
+  handSprite: {fileID: 9134110382716586, guid: 443f842f7260b4feeb2c8fe8dfd0b5d9, type: 3}
+  isPlaceable: 1
+  placedPrefab: {fileID: 5303365996351950487, guid: 111f57c22ce994286953709b7c212c94, type: 3}
+  isLog: 1
+  description: "\u041A\u0430\u043C\u0435\u043D\u044C"

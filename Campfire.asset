@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ab4b6da6e49a48f89eb5898e0b8768c, type: 3}
+  m_Name: Campfire
+  m_EditorClassIdentifier: Assembly-CSharp::CraftingRecipe
+  ingredients:
+  - item: {fileID: 11400000, guid: 6769d10698fb1430bb62d8dd64558e9e, type: 2}
+    side: 0
+  - item: {fileID: 11400000, guid: 6769d10698fb1430bb62d8dd64558e9e, type: 2}
+    side: 0
+  result: {fileID: 11400000, guid: 8c581f4260e414c18818aa57b7d058a8, type: 2}
+  resultCount: 5
+  ingredientA: {fileID: 0}
+  ingredientB: {fileID: 0}
