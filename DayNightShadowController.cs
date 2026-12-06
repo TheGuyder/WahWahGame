@@ -63,6 +63,8 @@ public class DayNightShadowController : MonoBehaviour
     [SerializeField] private float twilightHours = 1f;
     [Tooltip("Материал с шейдером Shadows/Flat Color Sprite Mask. Создаётся автоматически, если не назначен.")]
     [SerializeField] private Material shadowMaterial;
+    [Tooltip("Шаблон шейдера затемнения. Если не назначен, загружается из Resources/NightOverlay.")]
+    [SerializeField] private Material nightOverlayTemplate;
 
     private Camera overlayCamera;
     private SpriteRenderer overlayRenderer;
@@ -72,6 +74,14 @@ public class DayNightShadowController : MonoBehaviour
     private Material generatedShadowMaterial;
     private float shadowScanTimer;
     private float nightBlend;
+    private CampfireLight[] campfireLights = new CampfireLight[0];
+
+    private const int MaxCampfireCutouts = 16;
+    private static readonly int CampfireCountId = Shader.PropertyToID("_CampfireCount");
+    private static readonly int CampfirePositionsId = Shader.PropertyToID("_CampfirePositions");
+    private static readonly int CampfireRadiiId = Shader.PropertyToID("_CampfireRadii");
+    private readonly Vector4[] campfirePositions = new Vector4[MaxCampfireCutouts];
+    private readonly Vector4[] campfireRadii = new Vector4[MaxCampfireCutouts];
 
     public float CurrentHour => currentHour;
     public float SunriseHour => sunriseHour;
@@ -129,14 +139,13 @@ public class DayNightShadowController : MonoBehaviour
     {
         currentHour = (currentHour + Time.deltaTime * 24f / secondsPerGameDay) % 24f;
 
-        if (addShadowsToAllSprites)
+        shadowScanTimer += Time.deltaTime;
+        if (shadowScanTimer >= shadowScanInterval)
         {
-            shadowScanTimer += Time.deltaTime;
-            if (shadowScanTimer >= shadowScanInterval)
-            {
-                shadowScanTimer = 0f;
+            shadowScanTimer = 0f;
+            campfireLights = FindObjectsOfType<CampfireLight>();
+            if (addShadowsToAllSprites)
                 RefreshSceneShadows();
-            }
         }
 
         UpdateLighting();
@@ -181,6 +190,7 @@ public class DayNightShadowController : MonoBehaviour
 
     private void RefreshSceneShadows()
     {
+        campfireLights = FindObjectsOfType<CampfireLight>();
         SpriteRenderer[] renderers = FindObjectsOfType<SpriteRenderer>();
         foreach (SpriteRenderer spriteRenderer in renderers)
         {
@@ -207,10 +217,15 @@ public class DayNightShadowController : MonoBehaviour
             return;
         }
 
-        Shader spriteShader = Shader.Find("Sprites/Default");
+        if (nightOverlayTemplate == null)
+            nightOverlayTemplate = Resources.Load<Material>("NightOverlay");
+
+        Shader spriteShader = nightOverlayTemplate != null
+            ? nightOverlayTemplate.shader
+            : Shader.Find("WahWah/2D Night Overlay With Campfire Cutouts");
         if (spriteShader == null)
         {
-            Debug.LogWarning("Не найден шейдер Sprites/Default для ночного затемнения.", this);
+            Debug.LogWarning("Не найден материал или шейдер ночного затемнения.", this);
             return;
         }
 
@@ -225,7 +240,9 @@ public class DayNightShadowController : MonoBehaviour
             1f
         );
 
-        overlayMaterial = new Material(spriteShader);
+        overlayMaterial = nightOverlayTemplate != null
+            ? new Material(nightOverlayTemplate)
+            : new Material(spriteShader);
         GameObject overlayObject = new GameObject("Day Night Screen Overlay");
         overlayObject.transform.SetParent(overlayCamera.transform, false);
 
@@ -233,8 +250,39 @@ public class DayNightShadowController : MonoBehaviour
         overlayRenderer.sprite = overlaySprite;
         overlayRenderer.sharedMaterial = overlayMaterial;
         overlayRenderer.sortingLayerName = GetTopSortingLayerName();
-        overlayRenderer.sortingOrder = short.MaxValue - 1; // на 1 ниже, чтобы свечение костра рисовалось поверх ночи
+        overlayRenderer.sortingOrder = short.MaxValue;
         UpdateOverlaySize();
+    }
+
+    private void UpdateCampfireCutouts()
+    {
+        if (overlayMaterial == null)
+            return;
+
+        int count = 0;
+        for (int i = 0; i < MaxCampfireCutouts; i++)
+        {
+            campfirePositions[i] = Vector4.zero;
+            campfireRadii[i] = Vector4.zero;
+        }
+
+        foreach (CampfireLight campfire in campfireLights)
+        {
+            if (count >= MaxCampfireCutouts)
+                break;
+            if (campfire == null || !campfire.isActiveAndEnabled)
+                continue;
+
+            float radius = Mathf.Max(0.1f, campfire.LightRadius);
+            Vector3 position = campfire.LightWorldPosition;
+            campfirePositions[count] = new Vector4(position.x, position.y, position.z, 1f);
+            campfireRadii[count] = new Vector4(radius * 0.65f, radius * 1.25f, 0f, 0f);
+            count++;
+        }
+
+        overlayMaterial.SetInt(CampfireCountId, count);
+        overlayMaterial.SetVectorArray(CampfirePositionsId, campfirePositions);
+        overlayMaterial.SetVectorArray(CampfireRadiiId, campfireRadii);
     }
 
     private string GetTopSortingLayerName()
@@ -279,6 +327,7 @@ public class DayNightShadowController : MonoBehaviour
             overlay.a = Mathf.Clamp01(screenDarkness.Evaluate(timeOfDay) * maximumNightOpacity);
             overlayRenderer.color = overlay;
             overlayRenderer.enabled = overlay.a > 0.001f;
+            UpdateCampfireCutouts();
         }
 
         nightBlend = EvaluateNightBlend(hour);
