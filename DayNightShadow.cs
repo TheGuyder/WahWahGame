@@ -12,17 +12,18 @@ public class DayNightShadow : MonoBehaviour
     [Header("Источник формы")]
     [SerializeField] private ShadowMode shadowMode = ShadowMode.ObjectSilhouette;
     [SerializeField] private Sprite customShadowSprite;
+    [Tooltip("Использовать общие настройки контроллера. Отключите, чтобы настроить тень только для этого спрайта.")]
+    [SerializeField] private bool useControllerSettings = true;
 
     [Header("Материалы")]
-    [Tooltip("Материал с шейдером Flat Color Sprite Mask.")]
+    [Tooltip("Необязательно: материал-силуэт только для этого объекта. По умолчанию берётся из контроллера.")]
     [SerializeField] private Material flatColorMaterial;
     [SerializeField] private Material customSpriteMaterial;
 
     [Header("Цвет и порядок")]
-    [SerializeField] private Color shadowColor = new Color(0.03f, 0.08f, 0.18f, 1f);
-    [SerializeField] private string shadowSortingLayer = "Shadows";
-    [SerializeField] private int orderInLayer = 0;
-    [SerializeField] private string shadowLayerName = "Shadow";
+    [SerializeField] private Color shadowColor = new Color(0.06f, 0.08f, 0.12f, 1f);
+    [SerializeField] private string shadowSortingLayer = "";
+    [SerializeField] private int orderInLayer = -1;
 
     [Header("Длина и ширина")]
     [SerializeField] private float noonLength = 0.08f;
@@ -50,14 +51,9 @@ public class DayNightShadow : MonoBehaviour
         propertyBlock = new MaterialPropertyBlock();
 
         GameObject shadowObject = new GameObject("Generated Shadow");
+        shadowObject.layer = gameObject.layer;
         shadowTransform = shadowObject.transform;
         shadowTransform.SetParent(transform, false);
-
-        int layerIndex = LayerMask.NameToLayer(shadowLayerName);
-        if (layerIndex >= 0)
-            shadowObject.layer = layerIndex;
-        else
-            Debug.LogWarning($"Layer '{shadowLayerName}' не найден.", this);
 
         shadowRenderer = shadowObject.AddComponent<SpriteRenderer>();
         defaultMaterial = shadowRenderer.sharedMaterial;
@@ -77,20 +73,29 @@ public class DayNightShadow : MonoBehaviour
         if (clock == null)
             return;
 
-        shadowRenderer.sortingLayerName = shadowSortingLayer;
-        shadowRenderer.sortingOrder = orderInLayer;
+        ApplyMaterial(clock);
+        ApplySorting(clock);
 
         if (shadowMode == ShadowMode.ObjectSilhouette)
         {
             shadowRenderer.sprite = sourceRenderer.sprite;
             shadowRenderer.flipX = sourceRenderer.flipX;
             shadowRenderer.flipY = sourceRenderer.flipY;
+            shadowRenderer.drawMode = sourceRenderer.drawMode;
             shadowRenderer.size = sourceRenderer.size;
+            shadowRenderer.maskInteraction = sourceRenderer.maskInteraction;
         }
         else
         {
             shadowRenderer.sprite = customShadowSprite;
         }
+
+        float noonLengthValue = GetSetting(clock, noonLength, clock.NoonShadowLength);
+        float horizonLengthValue = GetSetting(clock, horizonLength, clock.HorizonShadowLength);
+        float noonWidthValue = GetSetting(clock, noonWidth, clock.NoonShadowWidth);
+        float horizonWidthValue = GetSetting(clock, horizonWidth, clock.HorizonShadowWidth);
+        float curveValue = GetSetting(clock, lengthCurve, clock.ShadowLengthCurve);
+        float offsetValue = GetSetting(clock, offsetPerLength, clock.ShadowOffsetPerLength);
 
         float dayLength = clock.SunsetHour - clock.SunriseHour;
         if (dayLength <= 0f)
@@ -98,49 +103,46 @@ public class DayNightShadow : MonoBehaviour
 
         float hour = clock.CurrentHour;
         float t = Mathf.Clamp01((hour - clock.SunriseHour) / dayLength);
-
-        // Максимальная высота солнца — в полдень.
         float sunHeight = Mathf.Sin(t * Mathf.PI);
         float lengthFactor = Mathf.Pow(
             1f - sunHeight,
-            Mathf.Max(0.01f, lengthCurve)
+            Mathf.Max(0.01f, curveValue)
         );
 
-        float length = Mathf.Lerp(noonLength, horizonLength, lengthFactor);
-        float width = Mathf.Lerp(horizonWidth, noonWidth, lengthFactor);
+        float length = Mathf.Lerp(noonLengthValue, horizonLengthValue, lengthFactor);
+        float width = Mathf.Lerp(noonWidthValue, horizonWidthValue, lengthFactor);
 
-        // На рассвете — 0°, в полдень — 90°, на закате — 180°.
         float angle = t * 180f;
         shadowTransform.localRotation = Quaternion.Euler(0f, 0f, angle);
         shadowTransform.localScale = new Vector3(width, length, 1f);
 
-        float offset = (length - noonLength) * offsetPerLength;
         Vector3 longAxis = new Vector3(
             -Mathf.Sin(angle * Mathf.Deg2Rad),
             Mathf.Cos(angle * Mathf.Deg2Rad),
             0f
         );
-        shadowTransform.localPosition = longAxis * offset;
+        shadowTransform.localPosition = longAxis * (length - noonLengthValue) * offsetValue;
 
-        float fadeIn = 1f;
-        float fadeOut = 1f;
+        float twilight = GetSetting(clock, twilightHours, clock.TwilightHours);
+        float fadeIn = twilight > 0f
+            ? Smooth01((hour - (clock.SunriseHour - twilight)) / twilight)
+            : 1f;
+        float fadeOut = twilight > 0f
+            ? 1f - Smooth01((hour - clock.SunsetHour) / twilight)
+            : 1f;
 
-        if (twilightHours > 0f)
-        {
-            fadeIn = Smooth01(
-                (hour - (clock.SunriseHour - twilightHours)) / twilightHours
-            );
-            fadeOut = 1f - Smooth01(
-                (hour - clock.SunsetHour) / twilightHours
-            );
-        }
-
-        Color color = shadowColor;
-        color.a *= Mathf.Min(fadeIn, fadeOut);
+        float dayAlpha = GetSetting(clock, shadowColor.a, clock.DayShadowOpacity);
+        float nightAlpha = clock.NightShadowOpacity;
+        float alpha = Mathf.Lerp(dayAlpha * Mathf.Min(fadeIn, fadeOut), nightAlpha, clock.NightBlend);
+        Color color = Color.Lerp(
+            GetSetting(clock, shadowColor, clock.DayShadowColor),
+            clock.NightShadowColor,
+            clock.NightBlend
+        );
+        color.a = alpha;
 
         if (shadowMode == ShadowMode.ObjectSilhouette)
         {
-            // Цвет задаёт шейдер, чтобы детали исходного спрайта не проступали.
             shadowRenderer.color = Color.white;
             shadowRenderer.GetPropertyBlock(propertyBlock);
             propertyBlock.SetColor(ShadowColorId, color);
@@ -169,7 +171,10 @@ public class DayNightShadow : MonoBehaviour
         {
             shadowRenderer.sharedMaterial = flatColorMaterial != null
                 ? flatColorMaterial
-                : defaultMaterial;
+                : DayNightShadowController.Instance != null &&
+                  DayNightShadowController.Instance.ShadowMaterial != null
+                    ? DayNightShadowController.Instance.ShadowMaterial
+                    : defaultMaterial;
         }
         else
         {
@@ -178,6 +183,46 @@ public class DayNightShadow : MonoBehaviour
                 : defaultMaterial;
             shadowRenderer.SetPropertyBlock(null);
         }
+    }
+
+    private void ApplyMaterial(DayNightShadowController clock)
+    {
+        if (shadowMode != ShadowMode.ObjectSilhouette || flatColorMaterial != null)
+            return;
+
+        Material silhouetteMaterial = clock.ShadowMaterial != null
+            ? clock.ShadowMaterial
+            : defaultMaterial;
+
+        if (shadowRenderer.sharedMaterial != silhouetteMaterial)
+            shadowRenderer.sharedMaterial = silhouetteMaterial;
+    }
+
+    private void ApplySorting(DayNightShadowController clock)
+    {
+        string layer = useControllerSettings
+            ? clock.ShadowSortingLayer
+            : shadowSortingLayer;
+
+        if (string.IsNullOrEmpty(layer))
+            shadowRenderer.sortingLayerID = sourceRenderer.sortingLayerID;
+        else
+            shadowRenderer.sortingLayerName = layer;
+
+        int orderOffset = useControllerSettings
+            ? clock.ShadowOrderOffset
+            : orderInLayer;
+        shadowRenderer.sortingOrder = sourceRenderer.sortingOrder + orderOffset;
+    }
+
+    private float GetSetting(DayNightShadowController clock, float localValue, float globalValue)
+    {
+        return useControllerSettings ? globalValue : localValue;
+    }
+
+    private Color GetSetting(DayNightShadowController clock, Color localValue, Color globalValue)
+    {
+        return useControllerSettings ? globalValue : localValue;
     }
 
     private static float Smooth01(float value)
