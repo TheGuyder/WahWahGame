@@ -8,57 +8,89 @@ public class DayNightShadowController : MonoBehaviour
     [Header("Время")]
     [Range(0f, 24f)]
     [SerializeField] private float currentHour = 12f;
+    [Range(0f, 24f)]
     [SerializeField] private float sunriseHour = 6f;
+    [Range(0f, 24f)]
     [SerializeField] private float sunsetHour = 18f;
+    [Range(0f, 24f)]
+    [SerializeField] private float fullNightStartHour = 20f;
+    [Range(0f, 24f)]
+    [SerializeField] private float fullNightEndHour = 4f;
     [Min(1f)]
     [SerializeField] private float secondsPerGameDay = 600f;
 
-    [Header("Освещение")]
+    [Header("Профиль освещения")]
+    [Tooltip("Цвет глобального света в течение суток. Горизонтальная ось: 0–24 часа.")]
+    [SerializeField] private Gradient lightingColor = CreateDefaultLightingGradient();
+    [Tooltip("Яркость глобального света в течение суток. Горизонтальная ось: 0–24 часа.")]
+    [SerializeField] private AnimationCurve lightingIntensity = CreateDefaultLightingCurve();
+    [Tooltip("Непрозрачность синего слоя поверх сцены. Горизонтальная ось: 0–24 часа.")]
+    [SerializeField] private AnimationCurve screenDarkness = CreateDefaultDarknessCurve();
+    [SerializeField] private Color nightOverlayColor = new Color(0.025f, 0.045f, 0.13f, 1f);
+    [Range(0f, 0.9f)]
+    [SerializeField] private float maximumNightOpacity = 0.52f;
     [Tooltip("Если не назначен, контроллер найдёт или создаст глобальный 2D-свет.")]
     [SerializeField] private Light2D globalLight;
-    [Tooltip("Сила синего затемнения экрана ночью. Поверхность сцены останется различимой.")]
-    [Range(0f, 0.85f)]
-    [SerializeField] private float nightOverlayOpacity = 0.52f;
 
-    private static readonly float[] LightingHours =
-    {
-        0f, 5f, 6f, 8f, 12f, 16f, 18f, 20f, 24f
-    };
-
-    private static readonly Color[] LightingColors =
-    {
-        new Color(0.48f, 0.62f, 1f),
-        new Color(0.48f, 0.62f, 1f),
-        new Color(1f, 0.82f, 0.63f),
-        new Color(1f, 0.98f, 0.9f),
-        new Color(1f, 0.92f, 0.78f),
-        new Color(1f, 0.68f, 0.42f),
-        new Color(1f, 0.48f, 0.28f),
-        new Color(0.48f, 0.62f, 1f),
-        new Color(0.48f, 0.62f, 1f)
-    };
-
-    private static readonly float[] LightingIntensities =
-    {
-        0.24f, 0.24f, 0.82f, 1.15f, 0.98f, 0.86f, 0.72f, 0.24f, 0.24f
-    };
-
-    private static readonly float[] OverlayOpacities =
-    {
-        0.52f, 0.52f, 0.2f, 0f, 0f, 0.04f, 0.18f, 0.52f, 0.52f
-    };
-
-    private static readonly Color NightOverlayColor = new Color(0.025f, 0.045f, 0.13f, 1f);
+    [Header("Тени для спрайтов")]
+    [Tooltip("Добавлять тени ко всем активным SpriteRenderer, включая появившиеся во время игры.")]
+    [SerializeField] private bool addShadowsToAllSprites = true;
+    [Min(0.1f)]
+    [SerializeField] private float shadowScanInterval = 1f;
+    [Tooltip("Пустое значение использует sorting layer самого спрайта.")]
+    [SerializeField] private string shadowSortingLayer = "";
+    [SerializeField] private int shadowOrderOffset = -1;
+    [SerializeField] private Color dayShadowColor = new Color(0.06f, 0.08f, 0.12f, 1f);
+    [Range(0f, 1f)]
+    [SerializeField] private float dayShadowOpacity = 0.28f;
+    [Tooltip("Ночной цвет теней совпадает с синим оттенком ночного слоя.")]
+    [SerializeField] private Color nightShadowColor = new Color(0.025f, 0.045f, 0.13f, 1f);
+    [Range(0f, 1f)]
+    [SerializeField] private float nightShadowOpacity = 0.12f;
+    [Min(0f)]
+    [SerializeField] private float noonShadowLength = 0.08f;
+    [Min(0f)]
+    [SerializeField] private float horizonShadowLength = 2.8f;
+    [Min(0f)]
+    [SerializeField] private float noonShadowWidth = 0.45f;
+    [Min(0f)]
+    [SerializeField] private float horizonShadowWidth = 1f;
+    [Min(0.01f)]
+    [SerializeField] private float shadowLengthCurve = 1f;
+    [Min(0f)]
+    [SerializeField] private float shadowOffsetPerLength = 0.5f;
+    [Min(0f)]
+    [SerializeField] private float twilightHours = 1f;
+    [Tooltip("Материал с шейдером Shadows/Flat Color Sprite Mask. Создаётся автоматически, если не назначен.")]
+    [SerializeField] private Material shadowMaterial;
 
     private Camera overlayCamera;
     private SpriteRenderer overlayRenderer;
     private Sprite overlaySprite;
     private Texture2D overlayTexture;
     private Material overlayMaterial;
+    private Material generatedShadowMaterial;
+    private float shadowScanTimer;
+    private float nightBlend;
 
     public float CurrentHour => currentHour;
     public float SunriseHour => sunriseHour;
     public float SunsetHour => sunsetHour;
+    public float NightBlend => nightBlend;
+    public Color NightShadowColor => nightShadowColor;
+    public float NightShadowOpacity => nightShadowOpacity;
+    public Material ShadowMaterial => shadowMaterial != null ? shadowMaterial : generatedShadowMaterial;
+    public float NoonShadowLength => noonShadowLength;
+    public float HorizonShadowLength => horizonShadowLength;
+    public float NoonShadowWidth => noonShadowWidth;
+    public float HorizonShadowWidth => horizonShadowWidth;
+    public float ShadowLengthCurve => shadowLengthCurve;
+    public float ShadowOffsetPerLength => shadowOffsetPerLength;
+    public float TwilightHours => twilightHours;
+    public string ShadowSortingLayer => shadowSortingLayer;
+    public int ShadowOrderOffset => shadowOrderOffset;
+    public Color DayShadowColor => dayShadowColor;
+    public float DayShadowOpacity => dayShadowOpacity;
 
     private void Awake()
     {
@@ -70,7 +102,9 @@ public class DayNightShadowController : MonoBehaviour
 
         Instance = this;
         ResolveGlobalLight();
+        ResolveShadowMaterial();
         CreateScreenOverlay();
+        RefreshSceneShadows();
         UpdateLighting();
     }
 
@@ -79,17 +113,32 @@ public class DayNightShadowController : MonoBehaviour
         if (Instance == this)
             Instance = null;
 
+        if (overlayRenderer != null)
+            Destroy(overlayRenderer.gameObject);
         if (overlaySprite != null)
             Destroy(overlaySprite);
         if (overlayTexture != null)
             Destroy(overlayTexture);
         if (overlayMaterial != null)
             Destroy(overlayMaterial);
+        if (generatedShadowMaterial != null)
+            Destroy(generatedShadowMaterial);
     }
 
     private void Update()
     {
         currentHour = (currentHour + Time.deltaTime * 24f / secondsPerGameDay) % 24f;
+
+        if (addShadowsToAllSprites)
+        {
+            shadowScanTimer += Time.deltaTime;
+            if (shadowScanTimer >= shadowScanInterval)
+            {
+                shadowScanTimer = 0f;
+                RefreshSceneShadows();
+            }
+        }
+
         UpdateLighting();
     }
 
@@ -116,6 +165,34 @@ public class DayNightShadowController : MonoBehaviour
         GameObject lightObject = new GameObject("Day Night Global Light");
         globalLight = lightObject.AddComponent<Light2D>();
         globalLight.lightType = Light2D.LightType.Global;
+    }
+
+    private void ResolveShadowMaterial()
+    {
+        if (shadowMaterial != null)
+            return;
+
+        Shader shader = Shader.Find("Shadows/Flat Color Sprite Mask");
+        if (shader != null)
+            generatedShadowMaterial = new Material(shader);
+        else
+            Debug.LogWarning("Не найден шейдер Shadows/Flat Color Sprite Mask для теней.", this);
+    }
+
+    private void RefreshSceneShadows()
+    {
+        SpriteRenderer[] renderers = FindObjectsOfType<SpriteRenderer>();
+        foreach (SpriteRenderer spriteRenderer in renderers)
+        {
+            if (!spriteRenderer.enabled || spriteRenderer.sprite == null)
+                continue;
+            if (spriteRenderer == overlayRenderer)
+                continue;
+            if (spriteRenderer.GetComponentInParent<DayNightShadow>() != null)
+                continue;
+            if (spriteRenderer.GetComponent<DayNightShadow>() == null)
+                spriteRenderer.gameObject.AddComponent<DayNightShadow>();
+        }
     }
 
     private void CreateScreenOverlay()
@@ -188,46 +265,95 @@ public class DayNightShadowController : MonoBehaviour
     private void UpdateLighting()
     {
         float hour = Mathf.Repeat(currentHour, 24f);
-        int nextIndex = 1;
-
-        while (nextIndex < LightingHours.Length - 1 && hour >= LightingHours[nextIndex])
-            nextIndex++;
-
-        int previousIndex = nextIndex - 1;
-        float segment = Mathf.InverseLerp(
-            LightingHours[previousIndex],
-            LightingHours[nextIndex],
-            hour
-        );
-        segment = Mathf.SmoothStep(0f, 1f, segment);
+        float timeOfDay = hour / 24f;
 
         if (globalLight != null)
         {
-            globalLight.color = Color.Lerp(
-                LightingColors[previousIndex],
-                LightingColors[nextIndex],
-                segment
-            );
-            globalLight.intensity = Mathf.Lerp(
-                LightingIntensities[previousIndex],
-                LightingIntensities[nextIndex],
-                segment
-            );
+            globalLight.color = lightingColor.Evaluate(timeOfDay);
+            globalLight.intensity = Mathf.Max(0f, lightingIntensity.Evaluate(timeOfDay));
         }
 
         if (overlayRenderer != null)
         {
-            float opacity = Mathf.Lerp(
-                OverlayOpacities[previousIndex],
-                OverlayOpacities[nextIndex],
-                segment
-            ) * nightOverlayOpacity / 0.52f;
-
-            Color overlayColor = NightOverlayColor;
-            overlayColor.a = Mathf.Clamp01(opacity);
-            overlayRenderer.color = overlayColor;
-            overlayRenderer.enabled = overlayColor.a > 0.001f;
+            Color overlay = nightOverlayColor;
+            overlay.a = Mathf.Clamp01(screenDarkness.Evaluate(timeOfDay) * maximumNightOpacity);
+            overlayRenderer.color = overlay;
+            overlayRenderer.enabled = overlay.a > 0.001f;
         }
+
+        nightBlend = EvaluateNightBlend(hour);
+    }
+
+    private float EvaluateNightBlend(float hour)
+    {
+        float duskDuration = Mathf.Max(0.01f, Mathf.Repeat(fullNightStartHour - sunsetHour, 24f));
+        float dawnDuration = Mathf.Max(0.01f, Mathf.Repeat(sunriseHour - fullNightEndHour, 24f));
+
+        if (hour >= sunsetHour && hour < fullNightStartHour)
+            return Mathf.SmoothStep(0f, 1f, (hour - sunsetHour) / duskDuration);
+
+        if (hour >= fullNightStartHour || hour < fullNightEndHour)
+            return 1f;
+
+        if (hour >= fullNightEndHour && hour < sunriseHour)
+            return 1f - Mathf.SmoothStep(0f, 1f, (hour - fullNightEndHour) / dawnDuration);
+
+        return 0f;
+    }
+
+    private static Gradient CreateDefaultLightingGradient()
+    {
+        Gradient gradient = new Gradient();
+        gradient.SetKeys(
+            new[]
+            {
+                new GradientColorKey(new Color(0.48f, 0.62f, 1f), 0f),
+                new GradientColorKey(new Color(0.48f, 0.62f, 1f), 5f / 24f),
+                new GradientColorKey(new Color(1f, 0.82f, 0.63f), 6f / 24f),
+                new GradientColorKey(new Color(1f, 0.98f, 0.9f), 8f / 24f),
+                new GradientColorKey(new Color(1f, 0.92f, 0.78f), 12f / 24f),
+                new GradientColorKey(new Color(1f, 0.68f, 0.42f), 16f / 24f),
+                new GradientColorKey(new Color(1f, 0.48f, 0.28f), 18f / 24f),
+                new GradientColorKey(new Color(0.48f, 0.62f, 1f), 20f / 24f),
+                new GradientColorKey(new Color(0.48f, 0.62f, 1f), 1f)
+            },
+            new[]
+            {
+                new GradientAlphaKey(1f, 0f),
+                new GradientAlphaKey(1f, 1f)
+            }
+        );
+        return gradient;
+    }
+
+    private static AnimationCurve CreateDefaultLightingCurve()
+    {
+        return new AnimationCurve(
+            new Keyframe(0f, 0.24f),
+            new Keyframe(5f / 24f, 0.24f),
+            new Keyframe(6f / 24f, 0.82f),
+            new Keyframe(8f / 24f, 1.15f),
+            new Keyframe(12f / 24f, 0.98f),
+            new Keyframe(16f / 24f, 0.86f),
+            new Keyframe(18f / 24f, 0.72f),
+            new Keyframe(20f / 24f, 0.24f),
+            new Keyframe(1f, 0.24f)
+        );
+    }
+
+    private static AnimationCurve CreateDefaultDarknessCurve()
+    {
+        return new AnimationCurve(
+            new Keyframe(0f, 1f),
+            new Keyframe(5f / 24f, 1f),
+            new Keyframe(6f / 24f, 0.38f),
+            new Keyframe(8f / 24f, 0f),
+            new Keyframe(12f / 24f, 0f),
+            new Keyframe(16f / 24f, 0.08f),
+            new Keyframe(18f / 24f, 0.35f),
+            new Keyframe(20f / 24f, 1f),
+            new Keyframe(1f, 1f)
+        );
     }
 
     // Можно вызывать из другого скрипта, например SetTime(8f).
