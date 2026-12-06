@@ -27,7 +27,9 @@ public class CampfireLight : MonoBehaviour
     private float seed;
 
     public Vector3 LightWorldPosition =>
-        transform.TransformPoint(new Vector3(lightOffset.x, lightOffset.y, 0f));
+        fireLight != null
+            ? fireLight.transform.position
+            : transform.TransformPoint(new Vector3(lightOffset.x, lightOffset.y, 0f));
     public float LightRadius => outerRadius;
 
     private void Awake()
