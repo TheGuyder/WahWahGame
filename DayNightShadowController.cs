@@ -274,7 +274,8 @@ public class DayNightShadowController : MonoBehaviour
                 continue;
 
             float radius = Mathf.Max(0.1f, campfire.LightRadius);
-            campfirePositions[count] = campfire.LightWorldPosition;
+            Vector3 position = campfire.LightWorldPosition;
+            campfirePositions[count] = new Vector4(position.x, position.y, position.z, 1f);
             campfireRadii[count] = new Vector4(radius * 0.65f, radius * 1.25f, 0f, 0f);
             count++;
         }
