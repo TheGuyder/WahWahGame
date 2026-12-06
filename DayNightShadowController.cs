@@ -233,7 +233,7 @@ public class DayNightShadowController : MonoBehaviour
         overlayRenderer.sprite = overlaySprite;
         overlayRenderer.sharedMaterial = overlayMaterial;
         overlayRenderer.sortingLayerName = GetTopSortingLayerName();
-        overlayRenderer.sortingOrder = short.MaxValue;
+        overlayRenderer.sortingOrder = short.MaxValue - 1; // на 1 ниже, чтобы свечение костра рисовалось поверх ночи
         UpdateOverlaySize();
     }
 

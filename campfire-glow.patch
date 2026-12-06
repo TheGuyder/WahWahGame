@@ -1,0 +1,41 @@
+diff --git a/CampFire.prefab b/CampFire.prefab
+index e5b0b10..928fcf4 100644
+--- a/CampFire.prefab
++++ b/CampFire.prefab
+@@ -103,6 +103,7 @@ GameObject:
+   m_Component:
+   - component: {fileID: 2050985773374180167}
+   - component: {fileID: 7364678451397630132}
++  - component: {fileID: 6113372280149954001}
+   m_Layer: 0
+   m_Name: CampFire
+   m_TagString: Untagged
+@@ -163,3 +164,15 @@ CapsuleCollider2D:
+   m_Offset: {x: 0.022616211, y: 0.005653737}
+   m_Size: {x: 1.4951209, y: 1.1898016}
+   m_Direction: 1
++--- !u!114 &6113372280149954001
++MonoBehaviour:
++  m_ObjectHideFlags: 0
++  m_CorrespondingSourceObject: {fileID: 0}
++  m_PrefabInstance: {fileID: 0}
++  m_PrefabAsset: {fileID: 0}
++  m_GameObject: {fileID: 5687971992547939950}
++  m_Enabled: 1
++  m_EditorHideFlags: 0
++  m_Script: {fileID: 11500000, guid: c2e67a0eb9924a78b23777f1bdad2c5b, type: 3}
++  m_Name: 
++  m_EditorClassIdentifier: 
+diff --git a/DayNightShadowController.cs b/DayNightShadowController.cs
+index 3b0671a..ced5165 100644
+--- a/DayNightShadowController.cs
++++ b/DayNightShadowController.cs
+@@ -233,7 +233,7 @@ public class DayNightShadowController : MonoBehaviour
+         overlayRenderer.sprite = overlaySprite;
+         overlayRenderer.sharedMaterial = overlayMaterial;
+         overlayRenderer.sortingLayerName = GetTopSortingLayerName();
+-        overlayRenderer.sortingOrder = short.MaxValue;
++        overlayRenderer.sortingOrder = short.MaxValue - 1; // на 1 ниже, чтобы свечение костра рисовалось поверх ночи
+         UpdateOverlaySize();
+     }
+ 
