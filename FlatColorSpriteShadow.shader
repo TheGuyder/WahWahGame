@@ -77,7 +77,7 @@ Shader "Shadows/Flat Color Sprite Mask"
                 Ref 128
                 ReadMask 128
                 WriteMask 0
-                Comp Equal
+                Comp NotEqual
                 Pass Keep
             }
 
