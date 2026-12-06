@@ -16,6 +16,9 @@ public class DayNightShadowController : MonoBehaviour
     [Header("Освещение")]
     [Tooltip("Если не назначен, контроллер найдёт или создаст глобальный 2D-свет.")]
     [SerializeField] private Light2D globalLight;
+    [Tooltip("Сила синего затемнения экрана ночью. Поверхность сцены останется различимой.")]
+    [Range(0f, 0.85f)]
+    [SerializeField] private float nightOverlayOpacity = 0.52f;
 
     private static readonly float[] LightingHours =
     {
@@ -37,8 +40,21 @@ public class DayNightShadowController : MonoBehaviour
 
     private static readonly float[] LightingIntensities =
     {
-        0.42f, 0.42f, 0.92f, 1.15f, 0.98f, 0.86f, 0.72f, 0.42f, 0.42f
+        0.24f, 0.24f, 0.82f, 1.15f, 0.98f, 0.86f, 0.72f, 0.24f, 0.24f
     };
+
+    private static readonly float[] OverlayOpacities =
+    {
+        0.52f, 0.52f, 0.2f, 0f, 0f, 0.04f, 0.18f, 0.52f, 0.52f
+    };
+
+    private static readonly Color NightOverlayColor = new Color(0.025f, 0.045f, 0.13f, 1f);
+
+    private Camera overlayCamera;
+    private SpriteRenderer overlayRenderer;
+    private Sprite overlaySprite;
+    private Texture2D overlayTexture;
+    private Material overlayMaterial;
 
     public float CurrentHour => currentHour;
     public float SunriseHour => sunriseHour;
@@ -54,6 +70,7 @@ public class DayNightShadowController : MonoBehaviour
 
         Instance = this;
         ResolveGlobalLight();
+        CreateScreenOverlay();
         UpdateLighting();
     }
 
@@ -61,12 +78,24 @@ public class DayNightShadowController : MonoBehaviour
     {
         if (Instance == this)
             Instance = null;
+
+        if (overlaySprite != null)
+            Destroy(overlaySprite);
+        if (overlayTexture != null)
+            Destroy(overlayTexture);
+        if (overlayMaterial != null)
+            Destroy(overlayMaterial);
     }
 
     private void Update()
     {
         currentHour = (currentHour + Time.deltaTime * 24f / secondsPerGameDay) % 24f;
         UpdateLighting();
+    }
+
+    private void LateUpdate()
+    {
+        UpdateOverlaySize();
     }
 
     private void ResolveGlobalLight()
@@ -89,11 +118,75 @@ public class DayNightShadowController : MonoBehaviour
         globalLight.lightType = Light2D.LightType.Global;
     }
 
-    private void UpdateLighting()
+    private void CreateScreenOverlay()
     {
-        if (globalLight == null)
+        overlayCamera = Camera.main;
+        if (overlayCamera == null)
+            overlayCamera = FindObjectOfType<Camera>();
+
+        if (overlayCamera == null || !overlayCamera.orthographic)
+        {
+            Debug.LogWarning("Для ночного затемнения нужна ортографическая камера.", this);
+            return;
+        }
+
+        Shader spriteShader = Shader.Find("Sprites/Default");
+        if (spriteShader == null)
+        {
+            Debug.LogWarning("Не найден шейдер Sprites/Default для ночного затемнения.", this);
+            return;
+        }
+
+        overlayTexture = new Texture2D(1, 1, TextureFormat.RGBA32, false);
+        overlayTexture.SetPixel(0, 0, Color.white);
+        overlayTexture.Apply();
+
+        overlaySprite = Sprite.Create(
+            overlayTexture,
+            new Rect(0f, 0f, 1f, 1f),
+            new Vector2(0.5f, 0.5f),
+            1f
+        );
+
+        overlayMaterial = new Material(spriteShader);
+        GameObject overlayObject = new GameObject("Day Night Screen Overlay");
+        overlayObject.transform.SetParent(overlayCamera.transform, false);
+
+        overlayRenderer = overlayObject.AddComponent<SpriteRenderer>();
+        overlayRenderer.sprite = overlaySprite;
+        overlayRenderer.sharedMaterial = overlayMaterial;
+        overlayRenderer.sortingLayerName = GetTopSortingLayerName();
+        overlayRenderer.sortingOrder = short.MaxValue;
+        UpdateOverlaySize();
+    }
+
+    private string GetTopSortingLayerName()
+    {
+        SortingLayer[] layers = SortingLayer.layers;
+        return layers.Length > 0 ? layers[layers.Length - 1].name : "Default";
+    }
+
+    private void UpdateOverlaySize()
+    {
+        if (overlayCamera == null || overlayRenderer == null)
             return;
 
+        Transform overlayTransform = overlayRenderer.transform;
+        overlayTransform.localPosition = new Vector3(
+            0f,
+            0f,
+            overlayCamera.nearClipPlane + 0.05f
+        );
+        overlayTransform.localRotation = Quaternion.identity;
+        overlayTransform.localScale = new Vector3(
+            overlayCamera.orthographicSize * 2f * overlayCamera.aspect,
+            overlayCamera.orthographicSize * 2f,
+            1f
+        );
+    }
+
+    private void UpdateLighting()
+    {
         float hour = Mathf.Repeat(currentHour, 24f);
         int nextIndex = 1;
 
@@ -108,16 +201,33 @@ public class DayNightShadowController : MonoBehaviour
         );
         segment = Mathf.SmoothStep(0f, 1f, segment);
 
-        globalLight.color = Color.Lerp(
-            LightingColors[previousIndex],
-            LightingColors[nextIndex],
-            segment
-        );
-        globalLight.intensity = Mathf.Lerp(
-            LightingIntensities[previousIndex],
-            LightingIntensities[nextIndex],
-            segment
-        );
+        if (globalLight != null)
+        {
+            globalLight.color = Color.Lerp(
+                LightingColors[previousIndex],
+                LightingColors[nextIndex],
+                segment
+            );
+            globalLight.intensity = Mathf.Lerp(
+                LightingIntensities[previousIndex],
+                LightingIntensities[nextIndex],
+                segment
+            );
+        }
+
+        if (overlayRenderer != null)
+        {
+            float opacity = Mathf.Lerp(
+                OverlayOpacities[previousIndex],
+                OverlayOpacities[nextIndex],
+                segment
+            ) * nightOverlayOpacity / 0.52f;
+
+            Color overlayColor = NightOverlayColor;
+            overlayColor.a = Mathf.Clamp01(opacity);
+            overlayRenderer.color = overlayColor;
+            overlayRenderer.enabled = overlayColor.a > 0.001f;
+        }
     }
 
     // Можно вызывать из другого скрипта, например SetTime(8f).
