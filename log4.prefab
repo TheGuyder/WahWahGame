@@ -269,17 +269,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlaceableObject
   variants:
   - root: {fileID: 7309940643103296825}
-    topSnapPoint: {fileID: 8575259597591296787}
+    topSnapPoint: {fileID: 0}
+    bottomSnapPoint: {fileID: 0}
   - root: {fileID: 4284152540282285313}
-    topSnapPoint: {fileID: 4694065649760317066}
+    topSnapPoint: {fileID: 0}
+    bottomSnapPoint: {fileID: 0}
   snapsToOtherObjects: 1
   acceptsTopSnap: 1
-  topSnapDistance: 0.8
+  topSnapDistance: 1.2
+  topOverlap: 0.5
   acceptsSideSnap: 1
-  sideSnapDistance: 2
+  sideSnapDistance: 2.5
   sideSnapSides: -1
-  sideGap: 0
-  stackSortingStep: 10
+  sideGap: 0.02
+  sideShift: 0.5
+  stackSortingStep: 100
 --- !u!1 &5419016691203279428
 GameObject:
   m_ObjectHideFlags: 0

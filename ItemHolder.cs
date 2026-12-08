@@ -1,11 +1,22 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // 2D top-down. Повесить на персонажа. Подписывается на InventoryUI.OnHeldItemChanged:
 // - выбранный в хотбаре предмет показывается в руке (HandItemDisplay);
 // - если у предмета isPlaceable, перед персонажем появляется полупрозрачный зелёный
 //   "призрак" placedPrefab. R / T переключают вариант (спрайт + коллайдер), E ставит объект.
-// - если на placedPrefab есть PlaceableObject с нужными настройками, призрак может
-//   примагничиваться к верху или бокам уже стоящих объектов.
+// - призрак примагничивается к верхней грани ("верх" бревна) или к боку уже стоящих объектов.
+//
+// Что исправлено по сравнению с прошлой версией:
+//   1) Примагничивание вплотную. Размеры считаются по ПРИЖАТОМУ прямоугольнику коллайдера,
+//      а низ верхнего объекта совмещается с верхом нижнего. Наклон спрайта и пустое место
+//      в текстуре больше ничего не сдвигают.
+//   2) Стак выше двух. К первому бревну нельзя поставить второе, если на нём уже кто-то
+//      стоит (иначе третье бревно "прилипало" бы к первому и строительство ломалось).
+//      Рядом с бревном призрак всегда сдвигается вдоль его длины (кладка в перевязку),
+//      поэтому сбоку от первого бревна можно ставить сколько угодно, без наложений.
+//   3) Отрисовка. Сам призрак рисуется поверх всего, а поставленный объект получает
+//      уровень стака и сортируется вместе с колонной (см. PlaceableObject).
 public class ItemHolder : MonoBehaviour
 {
     [Header("Ссылки")]
@@ -30,11 +41,15 @@ public class ItemHolder : MonoBehaviour
     public LayerMask blockedLayerMask;
     [Tooltip("Цвет, в который окрашивается цель (HitTarget), к которой можно применить предмет по ПКМ")]
     public Color targetHighlightColor = new Color(0.2f, 1f, 0.2f, 0.6f);
+    [Tooltip("sortingOrder призрака. Большое число — призрак всегда рисуется поверх поставленных объектов, " +
+             "поэтому кажется, что он не 'проваливается под нижние по слоям'")]
+    public int ghostSortingOrder = 20000;
 
     private ItemData currentItem;
     private GameObject ghostObject;
     private PlaceableObject ghostPlaceable;
     private SpriteRenderer[] ghostRenderers;
+    private int[] ghostOffsets;
     private bool canPlace = true;
     private bool lastCanPlace = true;
 
@@ -47,8 +62,8 @@ public class ItemHolder : MonoBehaviour
     private int placedFrame = -1;
 
     // Другие скрипты (ItemPickupHandler2D) проверяют это, чтобы E не подбирал предметы,
-    // пока игрок целится поставить объект
-    // Когда призрак скрыт из-за подсвеченной цели, E ничего не ставит, поэтому подбор снова разрешён
+    // пока игрок целится поставить объект.
+    // Когда призрак скрыт из-за подсвеченной цели, E ничего не ставит, поэтому подбор снова разрешён.
     public bool HasActiveGhost => ghostObject != null && ghostObject.activeSelf && !InventoryUI.IsOpen;
 
     // Какая-то цель (HitTarget) подсвечена зелёным: ПКМ в этот момент применяет к ней предмет.
@@ -82,6 +97,7 @@ public class ItemHolder : MonoBehaviour
         ghostObject = null;
         ghostPlaceable = null;
         ghostRenderers = null;
+        ghostOffsets = null;
         snapTarget = null;
         snappedOnTop = false;
         ClearPlaceTarget();
@@ -150,85 +166,135 @@ public class ItemHolder : MonoBehaviour
         pos.z = currentItem.placedPrefab.transform.position.z;
         ghostObject.transform.position = pos;
 
-        // Стоящий сверху рисуется поверх нижнего; рядом — на том же уровне
-        if (ghostPlaceable != null)
-        {
-            int level = snapTarget != null ? snapTarget.StackLevel + (snappedOnTop ? 1 : 0) : 0;
-            if (ghostPlaceable.StackLevel != level)
-                ghostPlaceable.ApplyStackLevel(level);
-        }
+        // Стоящий сверху рисуется поверх нижнего; рядом — на уровне соседа
+        int level = snapTarget != null ? snapTarget.StackLevel + (snappedOnTop ? 1 : 0) : 0;
+        if (ghostPlaceable != null && ghostPlaceable.StackLevel != level)
+            ghostPlaceable.ApplyStackLevel(level);
+
+        UpdateGhostSorting();
     }
 
-    // Ищет ближайший объект, который принимает примагничивание, и считает расстояние
-    // от ИГРОКА до его края: вплотную — призрак встаёт на верх объекта,
-    // чуть дальше — к его боку (к ближайшей к призраку из разрешённых сторон).
+    // Призрак всегда рисуется поверх всех обычных спрайтов: иначе полупрозрачное бревно
+    // в руках уходит за уже поставленное, и кажется, что оно "ниже по слоям".
+    private void UpdateGhostSorting()
+    {
+        if (ghostRenderers == null || ghostRenderers.Length == 0) return;
+
+        for (int i = 0; i < ghostRenderers.Length; i++)
+            if (ghostRenderers[i] != null)
+                ghostRenderers[i].sortingOrder = ghostSortingOrder + (ghostOffsets != null ? ghostOffsets[i] : 0);
+    }
+
+    // Ищет ближайший объект, к которому можно примагнититься, и считает расстояние
+    // от ИГРОКА до его коллайдера: вплотную — призрак встаёт на верх объекта,
+    // чуть дальше — рядом с ним (сбоку, вдоль его длины).
     private void TrySnap(Vector3 basePos, ref Vector3 pos)
     {
         Vector2 playerPos = transform.position;
 
-        PlaceableObject best = null;
-        float bestDist = float.MaxValue;
+        // Два прохода: сначала ищем, на что можно встать СВЕРХУ, и только если такого нет — РЯДОМ.
+        // Целимся в любое бревно поленницы — ставим на самый верх этой поленницы.
+        // Раньше выбирался просто ближайший объект, и если у нижнего бревна верх был занят,
+        // призрак примагничивался к его ТОРЦУ — бревно "прилипало" в стороне.
+        PlaceableObject bestTop = null;
+        float bestTopDist = float.MaxValue;
+
+        PlaceableObject bestSide = null;
+        float bestSideDist = float.MaxValue;
 
         foreach (PlaceableObject p in PlaceableObject.Active)
         {
-            if (p == ghostPlaceable) continue;
+            if (p == null || p == ghostPlaceable) continue;
+            // призраки и выключенные объекты не участвуют
+            if (!p.isActiveAndEnabled) continue;
             if (!p.acceptsTopSnap && !p.acceptsSideSnap) continue;
 
-            Bounds b = p.GetBounds();
-            Vector3 closest = b.ClosestPoint(new Vector3(playerPos.x, playerPos.y, b.center.z));
-            float dist = Vector2.Distance(playerPos, closest);
+            // Расстояние до следа объекта на земле, а не до коллайдера в его высоте:
+            // так до верхних брёвен поленницы можно дотянуться, стоя на земле
+            float dist = p.DistanceToFootprint(playerPos);
 
-            float reach = Mathf.Max(
-                p.acceptsTopSnap ? p.topSnapDistance : 0f,
-                p.acceptsSideSnap ? p.sideSnapDistance : 0f);
+            // Если на этом бревне уже что-то стоит — целимся на верх всей поленницы
+            if (p.acceptsTopSnap && dist <= p.topSnapDistance && dist < bestTopDist)
+            {
+                bestTop = p.TopOfColumn;
+                bestTopDist = dist;
+            }
 
-            if (dist > reach || dist >= bestDist) continue;
-
-            best = p;
-            bestDist = dist;
+            if (p.acceptsSideSnap && dist <= p.sideSnapDistance && dist < bestSideDist)
+            {
+                bestSide = p;
+                bestSideDist = dist;
+            }
         }
 
-        if (best == null) return;
-
-        if (best.acceptsTopSnap && bestDist <= best.topSnapDistance)
+        if (bestTop != null)
         {
-            pos = best.GetTopSnapPosition();
-            snapTarget = best;
-            snappedOnTop = true;
+            SnapOnTop(bestTop, ref pos);
             return;
         }
 
-        if (best.acceptsSideSnap && bestDist <= best.sideSnapDistance)
-        {
-            // Смещение pivot призрака от центра его коллайдера, чтобы края коллайдеров совпали точно
-            Bounds ghostBounds = ghostPlaceable.GetBounds();
-            Vector2 pivotOffset = (Vector2)ghostBounds.center - (Vector2)ghostObject.transform.position;
-            Vector2 ge = ghostBounds.extents;
+        if (bestSide != null)
+            SnapBeside(bestSide, basePos, ref pos);
+    }
 
-            Bounds tb = best.GetBounds();
-            Vector2 c = tb.center;
-            Vector2 e = tb.extents;
-            float gap = best.sideGap;
+    // Верх: НИЗ призрака ставим в ВЕРХ цели (с учётом "утопления" topOverlap)
+    private void SnapOnTop(PlaceableObject target, ref Vector3 pos)
+    {
+        Vector3 top = target.GetTopPoint();
+        Vector2 offset = ghostPlaceable != null ? ghostPlaceable.BottomOffset : Vector2.zero;
 
-            Vector2 reference = (Vector2)basePos + pivotOffset; // где призрак был бы без примагничивания
-            bool found = false;
-            Vector2 bestCenter = Vector2.zero;
-            float bestSqr = 0f;
+        float overlap = Mathf.Clamp01(target.topOverlap) * target.GetFootprint().thickness;
 
-            var sides = best.sideSnapSides;
-            Consider((sides & PlaceableObject.SnapSides.Right) != 0, new Vector2(c.x + e.x + ge.x + gap, c.y), reference, ref found, ref bestCenter, ref bestSqr);
-            Consider((sides & PlaceableObject.SnapSides.Left) != 0, new Vector2(c.x - e.x - ge.x - gap, c.y), reference, ref found, ref bestCenter, ref bestSqr);
-            Consider((sides & PlaceableObject.SnapSides.Up) != 0, new Vector2(c.x, c.y + e.y + ge.y + gap), reference, ref found, ref bestCenter, ref bestSqr);
-            Consider((sides & PlaceableObject.SnapSides.Down) != 0, new Vector2(c.x, c.y - e.y - ge.y - gap), reference, ref found, ref bestCenter, ref bestSqr);
+        pos = new Vector3(top.x - offset.x, top.y + overlap - offset.y, pos.z);
+        snapTarget = target;
+        snappedOnTop = true;
+    }
 
-            if (found)
-            {
-                Vector2 pivotPos = bestCenter - pivotOffset;
-                pos = new Vector3(pivotPos.x, pivotPos.y, pos.z);
-                snapTarget = best;
-                snappedOnTop = false;
-            }
-        }
+    // Рядом: центр прижатого прямоугольника смещаем на длину соседа вдоль его оси плюс
+    // пол-толщины (если бревно кладут поперёк) плюс зазор. Сторона выбирается по нормали
+    // соседа: Up/Down — поперёк (выше/ниже на экране), Left/Right — с торцов.
+    private void SnapBeside(PlaceableObject target, Vector3 basePos, ref Vector3 pos)
+    {
+        PlaceableObject.Footprint tf = target.GetFootprint();
+        PlaceableObject.Footprint gf = ghostPlaceable != null ? ghostPlaceable.GetFootprint() : tf;
+
+        Vector2 ghAxis = Mathf.Abs(Vector2.Dot(gf.axis, tf.axis)) > 0.95f ? tf.axis : gf.axis;
+        // "Вверх" по экрану — так же, как у соседа (у призрака нормаль уже смотрит вверх)
+        Vector2 reference = new Vector2(basePos.x, basePos.y);
+
+        bool found = false;
+        Vector2 bestCenter = Vector2.zero;
+        float bestSqr = 0f;
+
+        var sides = target.sideSnapSides;
+
+        // Поперёк бревна (на экране выше / ниже)
+        Consider((sides & PlaceableObject.SnapSides.Up) != 0,
+                 tf.center + tf.perp * (tf.thickness * 0.5f + gf.thickness * 0.5f + target.sideGap)
+                             + ghAxis * (target.sideShift * tf.length),
+                 reference, ref found, ref bestCenter, ref bestSqr);
+
+        Consider((sides & PlaceableObject.SnapSides.Down) != 0,
+                 tf.center - tf.perp * (tf.thickness * 0.5f + gf.thickness * 0.5f + target.sideGap)
+                             - ghAxis * (target.sideShift * tf.length),
+                 reference, ref found, ref bestCenter, ref bestSqr);
+
+        // С торцов (левее / правее)
+        Consider((sides & PlaceableObject.SnapSides.Right) != 0,
+                 tf.center + tf.axis * (tf.length * 0.5f + gf.length * 0.5f + target.sideGap),
+                 reference, ref found, ref bestCenter, ref bestSqr);
+
+        Consider((sides & PlaceableObject.SnapSides.Left) != 0,
+                 tf.center - tf.axis * (tf.length * 0.5f + gf.length * 0.5f + target.sideGap),
+                 reference, ref found, ref bestCenter, ref bestSqr);
+
+        if (!found) return;
+
+        Vector2 pivotOffset = gf.center - (Vector2)ghostObject.transform.position;
+        Vector2 pivotPos = bestCenter - pivotOffset;
+        pos = new Vector3(pivotPos.x, pivotPos.y, pos.z);
+        snapTarget = target;
+        snappedOnTop = false;
     }
 
     private static void Consider(bool allowed, Vector2 candidateCenter, Vector2 reference,
@@ -314,7 +380,14 @@ public class ItemHolder : MonoBehaviour
         if (placedPlaceable != null && ghostPlaceable != null)
         {
             placedPlaceable.SetVariant(ghostPlaceable.VariantIndex);
-            placedPlaceable.ApplyStackLevel(ghostPlaceable.StackLevel);
+
+            // Ссылка на нижний объект и уровень стака: вся колонна сортируется согласованно,
+            // поэтому верхнее бревно больше не проваливается под нижнее.
+            // Поставленное РЯДОМ сортируется обычной Y-сортировкой (уровень 0).
+            if (snappedOnTop && snapTarget != null)
+                placedPlaceable.SetStack(snapTarget, snapTarget.StackLevel + 1);
+            else
+                placedPlaceable.SetStack(null, 0);
         }
 
         int slotIndex = inventoryUI.SelectedSlotIndex;
@@ -331,9 +404,11 @@ public class ItemHolder : MonoBehaviour
         bool found = false;
         Bounds bounds = new Bounds(ghostObject.transform.position, Vector3.zero);
 
+        if (ghostRenderers == null) return bounds;
+
         foreach (SpriteRenderer sr in ghostRenderers)
         {
-            if (!sr.gameObject.activeInHierarchy) continue;
+            if (sr == null || !sr.gameObject.activeInHierarchy) continue;
 
             if (!found) { bounds = sr.bounds; found = true; }
             else bounds.Encapsulate(sr.bounds);
@@ -342,7 +417,8 @@ public class ItemHolder : MonoBehaviour
         return bounds;
     }
 
-    // Мешает ли что-то установке. Объект, на который мы встаём сверху, не считается препятствием.
+    // Мешает ли что-то установке. Объект, на который мы встаём сверху или рядом с которым
+    // ставим, не считается препятствием.
     private bool IsBlocked()
     {
         if (blockedLayerMask.value == 0 || ghostRenderers == null || ghostRenderers.Length == 0)
@@ -356,7 +432,7 @@ public class ItemHolder : MonoBehaviour
         foreach (Collider2D hit in hits)
         {
             PlaceableObject owner = hit.GetComponentInParent<PlaceableObject>();
-            if (snappedOnTop && owner != null && owner == snapTarget) continue;
+            if (owner != null && owner == snapTarget) continue;
             return true;
         }
 
@@ -379,6 +455,15 @@ public class ItemHolder : MonoBehaviour
 
         // includeInactive = true, чтобы при смене варианта покрашены были и ещё выключенные спрайты
         ghostRenderers = obj.GetComponentsInChildren<SpriteRenderer>(true);
+
+        // Взаимный порядок спрайтов внутри префаба (тень под бревном и т.п.)
+        ghostOffsets = new int[ghostRenderers.Length];
+        int min = int.MaxValue;
+        for (int i = 0; i < ghostRenderers.Length; i++)
+            if (ghostRenderers[i] != null) min = Mathf.Min(min, ghostRenderers[i].sortingOrder);
+        if (min == int.MaxValue) min = 0;
+        for (int i = 0; i < ghostRenderers.Length; i++)
+            ghostOffsets[i] = ghostRenderers[i] != null ? ghostRenderers[i].sortingOrder - min : 0;
     }
 
     private void ApplyGhostColor(bool valid)
@@ -387,6 +472,6 @@ public class ItemHolder : MonoBehaviour
         Color color = valid ? validColor : blockedColor;
 
         foreach (SpriteRenderer sr in ghostRenderers)
-            sr.color = color;
+            if (sr != null) sr.color = color;
     }
 }
