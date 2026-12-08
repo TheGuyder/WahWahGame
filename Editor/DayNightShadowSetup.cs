@@ -22,6 +22,7 @@ public static class DayNightShadowSetup
         }
 
         int addedCount = 0;
+        int removedBgCount = 0;
         GameObject[] roots = scene.GetRootGameObjects();
 
         foreach (GameObject root in roots)
@@ -30,6 +31,17 @@ public static class DayNightShadowSetup
 
             foreach (SpriteRenderer spriteRenderer in renderers)
             {
+                if (DayNightShadowController.ShouldSkipRenderer(spriteRenderer))
+                {
+                    DayNightShadow wrongShadow = spriteRenderer.GetComponent<DayNightShadow>();
+                    if (wrongShadow != null)
+                    {
+                        Undo.DestroyObjectImmediate(wrongShadow);
+                        removedBgCount++;
+                    }
+                    continue;
+                }
+
                 if (spriteRenderer.GetComponent<DayNightShadow>() != null)
                     continue;
                 if (spriteRenderer.GetComponentInParent<DayNightShadow>() != null)
@@ -41,14 +53,12 @@ public static class DayNightShadowSetup
             }
         }
 
-        if (addedCount > 0)
+        if (addedCount > 0 || removedBgCount > 0)
             EditorSceneManager.MarkSceneDirty(scene);
 
         EditorUtility.DisplayDialog(
             "Day Night Shadows",
-            addedCount > 0
-                ? $"Добавлено компонентов теней: {addedCount}. Сохраните сцену (Ctrl+S / Cmd+S), чтобы закрепить изменения."
-                : "На всех SpriteRenderer этой сцены уже есть компонент тени.",
+            $"Готово!\nДобавлено компонентов теней: {addedCount}\nУдалено ошибочных теней с фона: {removedBgCount}\n\nСохраните сцену (Ctrl+S / Cmd+S).",
             "OK"
         );
     }

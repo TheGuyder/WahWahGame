@@ -27,6 +27,6 @@ Material:
     - _CampfireCount: 0
     m_Floats: []
     m_Colors:
-    - _Color: {r: 0.025, g: 0.045, b: 0.13, a: 0.52}
+    - _Color: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
