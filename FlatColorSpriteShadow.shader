@@ -20,7 +20,9 @@ Shader "Shadows/Flat Color Sprite Mask"
         ZWrite Off
         Blend SrcAlpha OneMinusSrcAlpha
 
-        // Непрозрачная середина силуэта рисуется только один раз.
+        // Every visible pixel, including anti-aliased edges, claims the stencil bit.
+        // Overlapping shadows therefore blend only once instead of becoming darker.
+        // The first shadow drawn owns the overlap area.
         Pass
         {
             Stencil
@@ -63,56 +65,11 @@ Shader "Shadows/Flat Color Sprite Mask"
             fixed4 frag(v2f input) : SV_Target
             {
                 fixed spriteAlpha = tex2D(_MainTex, input.uv).a;
-                clip(spriteAlpha - 0.98);
-                return fixed4(_ShadowColor.rgb, _ShadowColor.a * spriteAlpha);
-            }
-            ENDCG
-        }
 
-        // Сглаженные края рисуются там, где нет сплошной тени.
-        Pass
-        {
-            Stencil
-            {
-                Ref 128
-                ReadMask 128
-                WriteMask 0
-                Comp NotEqual
-                Pass Keep
-            }
+                // Ignore fully transparent texels, but let anti-aliased edge pixels
+                // write to stencil so they cannot accumulate with another shadow.
+                clip(spriteAlpha - 0.001);
 
-            CGPROGRAM
-            #pragma vertex vert
-            #pragma fragment frag
-            #include "UnityCG.cginc"
-
-            sampler2D _MainTex;
-            float4 _ShadowColor;
-
-            struct appdata
-            {
-                float4 vertex : POSITION;
-                float2 uv : TEXCOORD0;
-            };
-
-            struct v2f
-            {
-                float4 vertex : SV_POSITION;
-                float2 uv : TEXCOORD0;
-            };
-
-            v2f vert(appdata input)
-            {
-                v2f output;
-                output.vertex = UnityObjectToClipPos(input.vertex);
-                output.uv = input.uv;
-                return output;
-            }
-
-            fixed4 frag(v2f input) : SV_Target
-            {
-                fixed spriteAlpha = tex2D(_MainTex, input.uv).a;
-                clip(0.98 - spriteAlpha);
                 return fixed4(_ShadowColor.rgb, _ShadowColor.a * spriteAlpha);
             }
             ENDCG
