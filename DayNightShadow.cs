@@ -50,7 +50,7 @@ public class DayNightShadow : MonoBehaviour
     private Matrix4x4 shadowMatrix;
 
     // Кэш меша для быстрого рисования через CommandBuffer.DrawMesh без создания дочерних GameObject'ов
-    private static readonly Dictionary<int, Mesh> SpriteMeshCache = new Dictionary<int, Mesh>(64);
+    private static readonly Dictionary<Sprite, Mesh> SpriteMeshCache = new Dictionary<Sprite, Mesh>(64);
 
     public bool IsReadyToRender => isVisibleThisFrame && currentSprite != null;
     public Sprite CurrentSprite => currentSprite;
@@ -197,8 +197,7 @@ public class DayNightShadow : MonoBehaviour
         if (sprite == null)
             return null;
 
-        int id = sprite.GetInstanceID();
-        if (SpriteMeshCache.TryGetValue(id, out Mesh cached) && cached != null)
+        if (SpriteMeshCache.TryGetValue(sprite, out Mesh cached) && cached != null)
             return cached;
 
         Vector2[] spriteVerts = sprite.vertices;
@@ -228,13 +227,13 @@ public class DayNightShadow : MonoBehaviour
         mesh.SetColors(colors);
         mesh.SetTriangles(tris, 0, true);
 
-        SpriteMeshCache[id] = mesh;
+        SpriteMeshCache[sprite] = mesh;
         return mesh;
     }
 
     public static void ClearMeshCache()
     {
-        foreach (KeyValuePair<int, Mesh> kv in SpriteMeshCache)
+        foreach (KeyValuePair<Sprite, Mesh> kv in SpriteMeshCache)
         {
             if (kv.Value != null)
                 DestroyImmediate(kv.Value);
