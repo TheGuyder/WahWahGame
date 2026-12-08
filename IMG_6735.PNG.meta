@@ -106,12 +106,12 @@ TextureImporter:
       name: IMG_6735_0
       rect:
         serializedVersion: 2
-        x: 745
+        x: 733
         y: 590
-        width: 676
+        width: 137
         height: 238
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -128,12 +128,12 @@ TextureImporter:
       name: IMG_6735_1
       rect:
         serializedVersion: 2
-        x: 738
+        x: 733
         y: 309
-        width: 115
+        width: 137
         height: 222
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -150,7 +150,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 6a53fec99e2744f66a73583d4ea95cee
     internalID: 0
     vertices: []
     indices: 
