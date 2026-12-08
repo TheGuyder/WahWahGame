@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 [RequireComponent(typeof(SpriteRenderer))]
 public class DayNightShadow : MonoBehaviour
@@ -22,8 +23,11 @@ public class DayNightShadow : MonoBehaviour
 
     [Header("Цвет и порядок")]
     [SerializeField] private Color shadowColor = new Color(0.06f, 0.08f, 0.12f, 1f);
+    [Tooltip("Sorting Layer тени. Оставьте пустым, чтобы брать слой объекта.")]
     [SerializeField] private string shadowSortingLayer = "";
-    [SerializeField] private int orderInLayer = -1;
+    [Tooltip("Порядок отрисовки тени (абсолютный Order in Layer, выше фона, но ниже объектов).")]
+    [FormerlySerializedAs("orderInLayer")]
+    [SerializeField] private int shadowSortingOrder = -950;
 
     [Header("Длина и ширина")]
     [SerializeField] private float noonLength = 0.08f;
@@ -48,6 +52,14 @@ public class DayNightShadow : MonoBehaviour
     private void Awake()
     {
         sourceRenderer = GetComponent<SpriteRenderer>();
+
+        // Защита: не создаём тени для фоновых/гигантских спрайтов земли и самой сгенерированной тени
+        if (DayNightShadowController.ShouldSkipRenderer(sourceRenderer))
+        {
+            enabled = false;
+            return;
+        }
+
         propertyBlock = new MaterialPropertyBlock();
 
         GameObject shadowObject = new GameObject("Generated Shadow");
@@ -59,6 +71,18 @@ public class DayNightShadow : MonoBehaviour
         defaultMaterial = shadowRenderer.sharedMaterial;
 
         ApplyMode();
+    }
+
+    private void OnDisable()
+    {
+        if (shadowRenderer != null)
+            shadowRenderer.enabled = false;
+    }
+
+    private void OnDestroy()
+    {
+        if (shadowTransform != null)
+            Destroy(shadowTransform.gameObject);
     }
 
     private void LateUpdate()
@@ -141,18 +165,12 @@ public class DayNightShadow : MonoBehaviour
         );
         color.a = alpha;
 
-        if (shadowMode == ShadowMode.ObjectSilhouette)
-        {
-            shadowRenderer.color = Color.white;
-            shadowRenderer.GetPropertyBlock(propertyBlock);
-            propertyBlock.SetColor(ShadowColorId, color);
-            shadowRenderer.SetPropertyBlock(propertyBlock);
-        }
-        else
-        {
-            shadowRenderer.SetPropertyBlock(null);
-            shadowRenderer.color = color;
-        }
+        // Всегда используем материал со Stencil-шейдером и передаём цвет через _ShadowColor,
+        // чтобы пересечения теней (в том числе в режиме CustomSprite) никогда не темнели повторно.
+        shadowRenderer.color = Color.white;
+        shadowRenderer.GetPropertyBlock(propertyBlock);
+        propertyBlock.SetColor(ShadowColorId, color);
+        shadowRenderer.SetPropertyBlock(propertyBlock);
 
         shadowRenderer.enabled =
             sourceRenderer.enabled &&
@@ -167,35 +185,35 @@ public class DayNightShadow : MonoBehaviour
         if (shadowRenderer == null)
             return;
 
-        if (shadowMode == ShadowMode.ObjectSilhouette)
-        {
-            shadowRenderer.sharedMaterial = flatColorMaterial != null
-                ? flatColorMaterial
-                : DayNightShadowController.Instance != null &&
-                  DayNightShadowController.Instance.ShadowMaterial != null
-                    ? DayNightShadowController.Instance.ShadowMaterial
-                    : defaultMaterial;
-        }
-        else
-        {
-            shadowRenderer.sharedMaterial = customSpriteMaterial != null
-                ? customSpriteMaterial
-                : defaultMaterial;
-            shadowRenderer.SetPropertyBlock(null);
-        }
+        Material targetMat = GetTargetMaterial(DayNightShadowController.Instance);
+        if (targetMat != null)
+            shadowRenderer.sharedMaterial = targetMat;
     }
 
     private void ApplyMaterial(DayNightShadowController clock)
     {
-        if (shadowMode != ShadowMode.ObjectSilhouette || flatColorMaterial != null)
-            return;
+        Material targetMat = GetTargetMaterial(clock);
+        if (targetMat != null && shadowRenderer.sharedMaterial != targetMat)
+            shadowRenderer.sharedMaterial = targetMat;
+    }
 
-        Material silhouetteMaterial = clock.ShadowMaterial != null
-            ? clock.ShadowMaterial
-            : defaultMaterial;
+    private Material GetTargetMaterial(DayNightShadowController clock)
+    {
+        if (!useControllerSettings)
+        {
+            if (shadowMode == ShadowMode.ObjectSilhouette && flatColorMaterial != null)
+                return flatColorMaterial;
+            if (shadowMode == ShadowMode.CustomSprite && customSpriteMaterial != null)
+                return customSpriteMaterial;
+        }
 
-        if (shadowRenderer.sharedMaterial != silhouetteMaterial)
-            shadowRenderer.sharedMaterial = silhouetteMaterial;
+        if (clock != null && clock.ShadowMaterial != null)
+            return clock.ShadowMaterial;
+
+        if (flatColorMaterial != null)
+            return flatColorMaterial;
+
+        return defaultMaterial;
     }
 
     private void ApplySorting(DayNightShadowController clock)
@@ -204,15 +222,33 @@ public class DayNightShadow : MonoBehaviour
             ? clock.ShadowSortingLayer
             : shadowSortingLayer;
 
-        if (string.IsNullOrEmpty(layer))
-            shadowRenderer.sortingLayerID = sourceRenderer.sortingLayerID;
-        else
+        // Проверяем, существует ли такой Sorting Layer в проекте.
+        // Если в префабе осталось имя несуществующего слоя (например "Shadows"),
+        // используем слой самого объекта, чтобы тень не упала под фон (Default -1000).
+        if (!string.IsNullOrEmpty(layer) && SortingLayer.NameToID(layer) != 0)
+        {
             shadowRenderer.sortingLayerName = layer;
+        }
+        else
+        {
+            shadowRenderer.sortingLayerID = sourceRenderer.sortingLayerID;
+        }
 
-        int orderOffset = useControllerSettings
-            ? clock.ShadowOrderOffset
-            : orderInLayer;
-        shadowRenderer.sortingOrder = sourceRenderer.sortingOrder + orderOffset;
+        // ВАЖНО: все тени на земле должны лежать на едином базовом уровне НИЖЕ всех YSort-объектов,
+        // но ВЫШЕ спрайта земли/фона (у которого sortingOrder = -1000).
+        // Если делать sourceRenderer.sortingOrder - 1, то тень высокого дерева рисуется ПОВЕРХ
+        // кустов, камней и персонажей, стоящих чуть выше по Y!
+        if (useControllerSettings)
+        {
+            if (clock.FlattenShadowsOnGround)
+                shadowRenderer.sortingOrder = clock.GroundShadowSortingOrder;
+            else
+                shadowRenderer.sortingOrder = sourceRenderer.sortingOrder + clock.ShadowOrderOffset;
+        }
+        else
+        {
+            shadowRenderer.sortingOrder = shadowSortingOrder;
+        }
     }
 
     private float GetSetting(DayNightShadowController clock, float localValue, float globalValue)

@@ -12,6 +12,7 @@ Shader "Shadows/Flat Color Sprite Mask"
         {
             "Queue"="Transparent"
             "RenderType"="Transparent"
+            "RenderPipeline"="UniversalPipeline"
             "IgnoreProjector"="True"
             "PreviewType"="Plane"
         }
@@ -20,8 +21,8 @@ Shader "Shadows/Flat Color Sprite Mask"
         ZWrite Off
         Blend SrcAlpha OneMinusSrcAlpha
 
-        // Каждый видимый пиксель тени занимает stencil-бит.
-        // Пересекающиеся тени не смешиваются повторно.
+        // 1-й проход: плотное ядро силуэта рисуется ровно один раз и ставит бит 128 в Stencil.
+        // При пересечении двух теней вторая тень этот пиксель пропускает -> нет двойного затемнения.
         Pass
         {
             Stencil
@@ -33,45 +34,110 @@ Shader "Shadows/Flat Color Sprite Mask"
                 Pass Replace
             }
 
-            CGPROGRAM
-            #pragma vertex vert
-            #pragma fragment frag
-            #include "UnityCG.cginc"
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
 
-            sampler2D _MainTex;
-            float4 _ShadowColor;
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
-            struct appdata
+            TEXTURE2D(_MainTex);
+            SAMPLER(sampler_MainTex);
+
+            CBUFFER_START(UnityPerMaterial)
+                half4 _ShadowColor;
+            CBUFFER_END
+
+            struct Attributes
             {
-                float4 vertex : POSITION;
+                float4 positionOS : POSITION;
                 float2 uv : TEXCOORD0;
+                half4 color : COLOR;
             };
 
-            struct v2f
+            struct Varyings
             {
-                float4 vertex : SV_POSITION;
+                float4 positionHCS : SV_POSITION;
                 float2 uv : TEXCOORD0;
+                half4 color : COLOR;
             };
 
-            v2f vert(appdata input)
+            Varyings Vert(Attributes input)
             {
-                v2f output;
-                output.vertex = UnityObjectToClipPos(input.vertex);
+                Varyings output;
+                output.positionHCS = TransformObjectToHClip(input.positionOS.xyz);
                 output.uv = input.uv;
+                output.color = input.color;
                 return output;
             }
 
-            fixed4 frag(v2f input) : SV_Target
+            half4 Frag(Varyings input) : SV_Target
             {
-                fixed spriteAlpha = tex2D(_MainTex, input.uv).a;
+                half spriteAlpha = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv).a * input.color.a;
+                clip(spriteAlpha - 0.5h);
 
-                // Отбрасываем только полностью прозрачные пиксели.
-                // Полупрозрачные края тоже записываются в stencil.
-                clip(spriteAlpha - 0.001);
-
-                return fixed4(_ShadowColor.rgb, _ShadowColor.a * spriteAlpha);
+                return half4(_ShadowColor.rgb * input.color.rgb, _ShadowColor.a * spriteAlpha);
             }
-            ENDCG
+            ENDHLSL
+        }
+
+        // 2-й проход: мягкая полупрозрачная кайма (сглаживание краёв) рисуется только там,
+        // где ещё нет плотного ядра (бит 128 не установлен), и сама Stencil не блокирует.
+        Pass
+        {
+            Stencil
+            {
+                Ref 128
+                ReadMask 128
+                WriteMask 0
+                Comp NotEqual
+                Pass Keep
+            }
+
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+            TEXTURE2D(_MainTex);
+            SAMPLER(sampler_MainTex);
+
+            CBUFFER_START(UnityPerMaterial)
+                half4 _ShadowColor;
+            CBUFFER_END
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                float2 uv : TEXCOORD0;
+                half4 color : COLOR;
+            };
+
+            struct Varyings
+            {
+                float4 positionHCS : SV_POSITION;
+                float2 uv : TEXCOORD0;
+                half4 color : COLOR;
+            };
+
+            Varyings Vert(Attributes input)
+            {
+                Varyings output;
+                output.positionHCS = TransformObjectToHClip(input.positionOS.xyz);
+                output.uv = input.uv;
+                output.color = input.color;
+                return output;
+            }
+
+            half4 Frag(Varyings input) : SV_Target
+            {
+                half spriteAlpha = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv).a * input.color.a;
+                clip(spriteAlpha - 0.001h);
+                clip(0.5h - spriteAlpha);
+
+                return half4(_ShadowColor.rgb * input.color.rgb, _ShadowColor.a * spriteAlpha);
+            }
+            ENDHLSL
         }
     }
 }

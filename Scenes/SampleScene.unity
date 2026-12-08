@@ -190,7 +190,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8410566126285262140, guid: e238e4cc108b44bb5b01344be550f249, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 640128522}
   m_SourcePrefab: {fileID: 100100000, guid: e238e4cc108b44bb5b01344be550f249, type: 3}
 --- !u!4 &97498220 stripped
 Transform:
@@ -263,7 +266,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8055764989254567934, guid: 7d30268bede1e4ba48e6634d2d9599e6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1925136795}
   m_SourcePrefab: {fileID: 100100000, guid: 7d30268bede1e4ba48e6634d2d9599e6, type: 3}
 --- !u!1 &248426908
 GameObject:
@@ -486,6 +492,7 @@ GameObject:
   - component: {fileID: 316752717}
   - component: {fileID: 316752716}
   - component: {fileID: 316752718}
+  - component: {fileID: 316752719}
   m_Layer: 0
   m_Name: "\u0418\u043B\u043B\u044E\u0441\u0442\u0440\u0430\u0446\u0438\u044F_\u0431\u0435\u0437_\u043D\u0430\u0437\u0432\u0430\u043D\u0438\u044F
     4_9"
@@ -634,6 +641,33 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::YSortable
   yOffset: 0
   isStatic: 0
+--- !u!114 &316752719
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 316752713}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 041c167b13aef451190b173aa898ac2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
+  shadowMode: 0
+  customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
+  flatColorMaterial: {fileID: 0}
+  customSpriteMaterial: {fileID: 0}
+  shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
+  shadowSortingLayer: 
+  shadowSortingOrder: -950
+  noonLength: 0.08
+  horizonLength: 2.8
+  noonWidth: 0.45
+  horizonWidth: 1
+  lengthCurve: 1
+  offsetPerLength: 0.5
+  twilightHours: 1
 --- !u!1 &324614507
 GameObject:
   m_ObjectHideFlags: 0
@@ -757,7 +791,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8410566126285262140, guid: e238e4cc108b44bb5b01344be550f249, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1263996070}
   m_SourcePrefab: {fileID: 100100000, guid: e238e4cc108b44bb5b01344be550f249, type: 3}
 --- !u!1001 &411087715
 PrefabInstance:
@@ -814,8 +851,43 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8055764989254567934, guid: 7d30268bede1e4ba48e6634d2d9599e6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 445083791}
   m_SourcePrefab: {fileID: 100100000, guid: 7d30268bede1e4ba48e6634d2d9599e6, type: 3}
+--- !u!1 &445083787 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8055764989254567934, guid: 7d30268bede1e4ba48e6634d2d9599e6, type: 3}
+  m_PrefabInstance: {fileID: 411087715}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &445083791
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 445083787}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 041c167b13aef451190b173aa898ac2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
+  shadowMode: 0
+  customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
+  flatColorMaterial: {fileID: 0}
+  customSpriteMaterial: {fileID: 0}
+  shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
+  shadowSortingLayer: 
+  shadowSortingOrder: -950
+  noonLength: 0.08
+  horizonLength: 2.8
+  noonWidth: 0.45
+  horizonWidth: 1
+  lengthCurve: 1
+  offsetPerLength: 0.5
+  twilightHours: 1
 --- !u!1001 &477488217
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -883,7 +955,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8410566126285262140, guid: e238e4cc108b44bb5b01344be550f249, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1017273477}
   m_SourcePrefab: {fileID: 100100000, guid: e238e4cc108b44bb5b01344be550f249, type: 3}
 --- !u!20 &519420031 stripped
 Camera:
@@ -1075,6 +1150,38 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &640128518 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8410566126285262140, guid: e238e4cc108b44bb5b01344be550f249, type: 3}
+  m_PrefabInstance: {fileID: 92159583}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &640128522
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 640128518}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 041c167b13aef451190b173aa898ac2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
+  shadowMode: 0
+  customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
+  flatColorMaterial: {fileID: 0}
+  customSpriteMaterial: {fileID: 0}
+  shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
+  shadowSortingLayer: 
+  shadowSortingOrder: -950
+  noonLength: 0.08
+  horizonLength: 2.8
+  noonWidth: 0.45
+  horizonWidth: 1
+  lengthCurve: 1
+  offsetPerLength: 0.5
+  twilightHours: 1
 --- !u!1 &657771039
 GameObject:
   m_ObjectHideFlags: 0
@@ -1212,6 +1319,43 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 657771039}
   m_CullTransparentMesh: 1
+--- !u!1 &680098583 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6642862005104351409, guid: 521d1ba5c05d04633a893f737e7f3876, type: 3}
+  m_PrefabInstance: {fileID: 9159930856598997558}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &708122033 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4028242611369741330, guid: f2941e2c3993b42b6bc6b14572b8bbed, type: 3}
+  m_PrefabInstance: {fileID: 1261846253}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &708122038
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 708122033}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 041c167b13aef451190b173aa898ac2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
+  shadowMode: 0
+  customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
+  flatColorMaterial: {fileID: 0}
+  customSpriteMaterial: {fileID: 0}
+  shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
+  shadowSortingLayer: 
+  shadowSortingOrder: -950
+  noonLength: 0.08
+  horizonLength: 2.8
+  noonWidth: 0.45
+  horizonWidth: 1
+  lengthCurve: 1
+  offsetPerLength: 0.5
+  twilightHours: 1
 --- !u!1 &766143676
 GameObject:
   m_ObjectHideFlags: 0
@@ -1223,6 +1367,7 @@ GameObject:
   - component: {fileID: 766143678}
   - component: {fileID: 766143677}
   - component: {fileID: 766143679}
+  - component: {fileID: 766143680}
   m_Layer: 0
   m_Name: Sprites1_0
   m_TagString: Untagged
@@ -1319,6 +1464,33 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::YSortable
   yOffset: 0
   isStatic: 0
+--- !u!114 &766143680
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 766143676}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 041c167b13aef451190b173aa898ac2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
+  shadowMode: 0
+  customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
+  flatColorMaterial: {fileID: 0}
+  customSpriteMaterial: {fileID: 0}
+  shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
+  shadowSortingLayer: 
+  shadowSortingOrder: -950
+  noonLength: 0.08
+  horizonLength: 2.8
+  noonWidth: 0.45
+  horizonWidth: 1
+  lengthCurve: 1
+  offsetPerLength: 0.5
+  twilightHours: 1
 --- !u!1 &835094131
 GameObject:
   m_ObjectHideFlags: 0
@@ -1435,6 +1607,7 @@ GameObject:
   - component: {fileID: 835404853}
   - component: {fileID: 835404852}
   - component: {fileID: 835404851}
+  - component: {fileID: 835404854}
   m_Layer: 0
   m_Name: Sprites2_3
   m_TagString: Untagged
@@ -1539,6 +1712,97 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &835404854
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 835404850}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 041c167b13aef451190b173aa898ac2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
+  shadowMode: 0
+  customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
+  flatColorMaterial: {fileID: 0}
+  customSpriteMaterial: {fileID: 0}
+  shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
+  shadowSortingLayer: 
+  shadowSortingOrder: -950
+  noonLength: 0.08
+  horizonLength: 2.8
+  noonWidth: 0.45
+  horizonWidth: 1
+  lengthCurve: 1
+  offsetPerLength: 0.5
+  twilightHours: 1
+--- !u!1 &841324613 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4028242611369741330, guid: f2941e2c3993b42b6bc6b14572b8bbed, type: 3}
+  m_PrefabInstance: {fileID: 7859819384954917917}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &841324618
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 841324613}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 041c167b13aef451190b173aa898ac2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
+  shadowMode: 0
+  customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
+  flatColorMaterial: {fileID: 0}
+  customSpriteMaterial: {fileID: 0}
+  shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
+  shadowSortingLayer: 
+  shadowSortingOrder: -950
+  noonLength: 0.08
+  horizonLength: 2.8
+  noonWidth: 0.45
+  horizonWidth: 1
+  lengthCurve: 1
+  offsetPerLength: 0.5
+  twilightHours: 1
+--- !u!1 &911915643 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8213720163602412469, guid: 8e729123a1747490abc068eb9b88c6a2, type: 3}
+  m_PrefabInstance: {fileID: 2483173476843579445}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &911915647
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 911915643}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 041c167b13aef451190b173aa898ac2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
+  shadowMode: 0
+  customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
+  flatColorMaterial: {fileID: 0}
+  customSpriteMaterial: {fileID: 0}
+  shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
+  shadowSortingLayer: 
+  shadowSortingOrder: -950
+  noonLength: 0.08
+  horizonLength: 2.8
+  noonWidth: 0.45
+  horizonWidth: 1
+  lengthCurve: 1
+  offsetPerLength: 0.5
+  twilightHours: 1
 --- !u!1 &933679232
 GameObject:
   m_ObjectHideFlags: 0
@@ -1550,6 +1814,7 @@ GameObject:
   - component: {fileID: 933679234}
   - component: {fileID: 933679233}
   - component: {fileID: 933679235}
+  - component: {fileID: 933679236}
   m_Layer: 0
   m_Name: Sprites1_0 (1)
   m_TagString: Untagged
@@ -1646,6 +1911,33 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::YSortable
   yOffset: 0
   isStatic: 0
+--- !u!114 &933679236
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 933679232}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 041c167b13aef451190b173aa898ac2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
+  shadowMode: 0
+  customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
+  flatColorMaterial: {fileID: 0}
+  customSpriteMaterial: {fileID: 0}
+  shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
+  shadowSortingLayer: 
+  shadowSortingOrder: -950
+  noonLength: 0.08
+  horizonLength: 2.8
+  noonWidth: 0.45
+  horizonWidth: 1
+  lengthCurve: 1
+  offsetPerLength: 0.5
+  twilightHours: 1
 --- !u!1001 &935714813
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1734,7 +2026,11 @@ PrefabInstance:
       propertyPath: m_SortingOrder
       value: -5
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 173885805992142612, guid: 5246c8280ce354af2a370ee09d07257a, type: 3}
+    - {fileID: 1294436013724380588, guid: 5246c8280ce354af2a370ee09d07257a, type: 3}
+    - {fileID: 242056802051632729, guid: 5246c8280ce354af2a370ee09d07257a, type: 3}
+    - {fileID: 123584506998272182, guid: 5246c8280ce354af2a370ee09d07257a, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
@@ -1744,6 +2040,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 7842797865111502779, guid: 5246c8280ce354af2a370ee09d07257a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1073454064}
+    - targetCorrespondingSourceObject: {fileID: 7842797865111502779, guid: 5246c8280ce354af2a370ee09d07257a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1073454069}
   m_SourcePrefab: {fileID: 100100000, guid: 5246c8280ce354af2a370ee09d07257a, type: 3}
 --- !u!1 &962610932
 GameObject:
@@ -1805,6 +2104,7 @@ GameObject:
   m_Component:
   - component: {fileID: 962614556}
   - component: {fileID: 962614557}
+  - component: {fileID: 962614558}
   m_Layer: 0
   m_Name: Sprites2_4
   m_TagString: Untagged
@@ -1887,6 +2187,97 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &962614558
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 962614555}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 041c167b13aef451190b173aa898ac2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
+  shadowMode: 0
+  customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
+  flatColorMaterial: {fileID: 0}
+  customSpriteMaterial: {fileID: 0}
+  shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
+  shadowSortingLayer: 
+  shadowSortingOrder: -950
+  noonLength: 0.08
+  horizonLength: 2.8
+  noonWidth: 0.45
+  horizonWidth: 1
+  lengthCurve: 1
+  offsetPerLength: 0.5
+  twilightHours: 1
+--- !u!1 &1017273473 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8410566126285262140, guid: e238e4cc108b44bb5b01344be550f249, type: 3}
+  m_PrefabInstance: {fileID: 477488217}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1017273477
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1017273473}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 041c167b13aef451190b173aa898ac2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
+  shadowMode: 0
+  customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
+  flatColorMaterial: {fileID: 0}
+  customSpriteMaterial: {fileID: 0}
+  shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
+  shadowSortingLayer: 
+  shadowSortingOrder: -950
+  noonLength: 0.08
+  horizonLength: 2.8
+  noonWidth: 0.45
+  horizonWidth: 1
+  lengthCurve: 1
+  offsetPerLength: 0.5
+  twilightHours: 1
+--- !u!1 &1054086780 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4028242611369741330, guid: f2941e2c3993b42b6bc6b14572b8bbed, type: 3}
+  m_PrefabInstance: {fileID: 2046978561}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1054086785
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1054086780}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 041c167b13aef451190b173aa898ac2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
+  shadowMode: 0
+  customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
+  flatColorMaterial: {fileID: 0}
+  customSpriteMaterial: {fileID: 0}
+  shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
+  shadowSortingLayer: 
+  shadowSortingOrder: -950
+  noonLength: 0.08
+  horizonLength: 2.8
+  noonWidth: 0.45
+  horizonWidth: 1
+  lengthCurve: 1
+  offsetPerLength: 0.5
+  twilightHours: 1
 --- !u!1 &1073454062 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 7842797865111502779, guid: 5246c8280ce354af2a370ee09d07257a, type: 3}
@@ -1966,6 +2357,33 @@ SpriteRenderer:
   m_WasSpriteAssigned: 0
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &1073454069
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1073454062}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 041c167b13aef451190b173aa898ac2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
+  shadowMode: 0
+  customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
+  flatColorMaterial: {fileID: 0}
+  customSpriteMaterial: {fileID: 0}
+  shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
+  shadowSortingLayer: 
+  shadowSortingOrder: -950
+  noonLength: 0.08
+  horizonLength: 2.8
+  noonWidth: 0.45
+  horizonWidth: 1
+  lengthCurve: 1
+  offsetPerLength: 0.5
+  twilightHours: 1
 --- !u!1001 &1087161378
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2021,8 +2439,43 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8055764989254567934, guid: 7d30268bede1e4ba48e6634d2d9599e6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2048466607}
   m_SourcePrefab: {fileID: 100100000, guid: 7d30268bede1e4ba48e6634d2d9599e6, type: 3}
+--- !u!1 &1107017101 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8055764989254567934, guid: 7d30268bede1e4ba48e6634d2d9599e6, type: 3}
+  m_PrefabInstance: {fileID: 1893883879}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1107017105
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1107017101}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 041c167b13aef451190b173aa898ac2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
+  shadowMode: 0
+  customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
+  flatColorMaterial: {fileID: 0}
+  customSpriteMaterial: {fileID: 0}
+  shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
+  shadowSortingLayer: 
+  shadowSortingOrder: -950
+  noonLength: 0.08
+  horizonLength: 2.8
+  noonWidth: 0.45
+  horizonWidth: 1
+  lengthCurve: 1
+  offsetPerLength: 0.5
+  twilightHours: 1
 --- !u!1001 &1156673630
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2078,8 +2531,43 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8213720163602412469, guid: 8e729123a1747490abc068eb9b88c6a2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1504169301}
   m_SourcePrefab: {fileID: 100100000, guid: 8e729123a1747490abc068eb9b88c6a2, type: 3}
+--- !u!1 &1217098670 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1908499640005470880, guid: f2941e2c3993b42b6bc6b14572b8bbed, type: 3}
+  m_PrefabInstance: {fileID: 7859819384954917917}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1217098675
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1217098670}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 041c167b13aef451190b173aa898ac2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
+  shadowMode: 0
+  customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
+  flatColorMaterial: {fileID: 0}
+  customSpriteMaterial: {fileID: 0}
+  shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
+  shadowSortingLayer: 
+  shadowSortingOrder: -950
+  noonLength: 0.08
+  horizonLength: 2.8
+  noonWidth: 0.45
+  horizonWidth: 1
+  lengthCurve: 1
+  offsetPerLength: 0.5
+  twilightHours: 1
 --- !u!1001 &1261846253
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2155,8 +2643,46 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1908499640005470880, guid: f2941e2c3993b42b6bc6b14572b8bbed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1690569018}
+    - targetCorrespondingSourceObject: {fileID: 4028242611369741330, guid: f2941e2c3993b42b6bc6b14572b8bbed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 708122038}
   m_SourcePrefab: {fileID: 100100000, guid: f2941e2c3993b42b6bc6b14572b8bbed, type: 3}
+--- !u!1 &1263996066 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8410566126285262140, guid: e238e4cc108b44bb5b01344be550f249, type: 3}
+  m_PrefabInstance: {fileID: 343217022}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1263996070
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1263996066}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 041c167b13aef451190b173aa898ac2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
+  shadowMode: 0
+  customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
+  flatColorMaterial: {fileID: 0}
+  customSpriteMaterial: {fileID: 0}
+  shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
+  shadowSortingLayer: 
+  shadowSortingOrder: -950
+  noonLength: 0.08
+  horizonLength: 2.8
+  noonWidth: 0.45
+  horizonWidth: 1
+  lengthCurve: 1
+  offsetPerLength: 0.5
+  twilightHours: 1
 --- !u!1 &1277737355
 GameObject:
   m_ObjectHideFlags: 0
@@ -2259,6 +2785,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1284641151}
   - component: {fileID: 1284641150}
+  - component: {fileID: 1284641152}
   m_Layer: 0
   m_Name: Sprites3_3
   m_TagString: Untagged
@@ -2341,6 +2868,33 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1284641152
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1284641149}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 041c167b13aef451190b173aa898ac2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
+  shadowMode: 0
+  customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
+  flatColorMaterial: {fileID: 0}
+  customSpriteMaterial: {fileID: 0}
+  shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
+  shadowSortingLayer: 
+  shadowSortingOrder: -950
+  noonLength: 0.08
+  horizonLength: 2.8
+  noonWidth: 0.45
+  horizonWidth: 1
+  lengthCurve: 1
+  offsetPerLength: 0.5
+  twilightHours: 1
 --- !u!1001 &1302854101
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2396,7 +2950,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8213720163602412469, guid: 8e729123a1747490abc068eb9b88c6a2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1414965090}
   m_SourcePrefab: {fileID: 100100000, guid: 8e729123a1747490abc068eb9b88c6a2, type: 3}
 --- !u!1 &1309695275
 GameObject:
@@ -2408,6 +2965,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1309695277}
   - component: {fileID: 1309695276}
+  - component: {fileID: 1309695278}
   m_Layer: 0
   m_Name: "\u0418\u043B\u043B\u044E\u0441\u0442\u0440\u0430\u0446\u0438\u044F_\u0431\u0435\u0437_\u043D\u0430\u0437\u0432\u0430\u043D\u0438\u044F
     4_4"
@@ -2491,6 +3049,65 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1309695278
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1309695275}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 041c167b13aef451190b173aa898ac2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
+  shadowMode: 0
+  customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
+  flatColorMaterial: {fileID: 0}
+  customSpriteMaterial: {fileID: 0}
+  shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
+  shadowSortingLayer: 
+  shadowSortingOrder: -950
+  noonLength: 0.08
+  horizonLength: 2.8
+  noonWidth: 0.45
+  horizonWidth: 1
+  lengthCurve: 1
+  offsetPerLength: 0.5
+  twilightHours: 1
+--- !u!1 &1313888925 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1908499640005470880, guid: f2941e2c3993b42b6bc6b14572b8bbed, type: 3}
+  m_PrefabInstance: {fileID: 2046978561}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1313888930
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1313888925}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 041c167b13aef451190b173aa898ac2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
+  shadowMode: 0
+  customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
+  flatColorMaterial: {fileID: 0}
+  customSpriteMaterial: {fileID: 0}
+  shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
+  shadowSortingLayer: 
+  shadowSortingOrder: -950
+  noonLength: 0.08
+  horizonLength: 2.8
+  noonWidth: 0.45
+  horizonWidth: 1
+  lengthCurve: 1
+  offsetPerLength: 0.5
+  twilightHours: 1
 --- !u!1 &1408784450
 GameObject:
   m_ObjectHideFlags: 0
@@ -2583,11 +3200,70 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1414965086 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8213720163602412469, guid: 8e729123a1747490abc068eb9b88c6a2, type: 3}
+  m_PrefabInstance: {fileID: 1302854101}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1414965090
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1414965086}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 041c167b13aef451190b173aa898ac2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
+  shadowMode: 0
+  customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
+  flatColorMaterial: {fileID: 0}
+  customSpriteMaterial: {fileID: 0}
+  shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
+  shadowSortingLayer: 
+  shadowSortingOrder: -950
+  noonLength: 0.08
+  horizonLength: 2.8
+  noonWidth: 0.45
+  horizonWidth: 1
+  lengthCurve: 1
+  offsetPerLength: 0.5
+  twilightHours: 1
 --- !u!4 &1440630388 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7499878519476402953, guid: 521d1ba5c05d04633a893f737e7f3876, type: 3}
   m_PrefabInstance: {fileID: 9159930856598997558}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1440630391
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 680098583}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 041c167b13aef451190b173aa898ac2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
+  shadowMode: 0
+  customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
+  flatColorMaterial: {fileID: 0}
+  customSpriteMaterial: {fileID: 0}
+  shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
+  shadowSortingLayer: 
+  shadowSortingOrder: -950
+  noonLength: 0.08
+  horizonLength: 2.8
+  noonWidth: 0.45
+  horizonWidth: 1
+  lengthCurve: 1
+  offsetPerLength: 0.5
+  twilightHours: 1
 --- !u!1 &1467105501
 GameObject:
   m_ObjectHideFlags: 0
@@ -2663,6 +3339,38 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1467105501}
   m_CullTransparentMesh: 1
+--- !u!1 &1504169297 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8213720163602412469, guid: 8e729123a1747490abc068eb9b88c6a2, type: 3}
+  m_PrefabInstance: {fileID: 1156673630}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1504169301
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1504169297}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 041c167b13aef451190b173aa898ac2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
+  shadowMode: 0
+  customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
+  flatColorMaterial: {fileID: 0}
+  customSpriteMaterial: {fileID: 0}
+  shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
+  shadowSortingLayer: 
+  shadowSortingOrder: -950
+  noonLength: 0.08
+  horizonLength: 2.8
+  noonWidth: 0.45
+  horizonWidth: 1
+  lengthCurve: 1
+  offsetPerLength: 0.5
+  twilightHours: 1
 --- !u!1 &1629472651
 GameObject:
   m_ObjectHideFlags: 0
@@ -2763,6 +3471,38 @@ SpriteRenderer:
   m_CorrespondingSourceObject: {fileID: 7365347381936191134, guid: 521d1ba5c05d04633a893f737e7f3876, type: 3}
   m_PrefabInstance: {fileID: 9159930856598997558}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1690569013 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1908499640005470880, guid: f2941e2c3993b42b6bc6b14572b8bbed, type: 3}
+  m_PrefabInstance: {fileID: 1261846253}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1690569018
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1690569013}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 041c167b13aef451190b173aa898ac2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
+  shadowMode: 0
+  customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
+  flatColorMaterial: {fileID: 0}
+  customSpriteMaterial: {fileID: 0}
+  shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
+  shadowSortingLayer: 
+  shadowSortingOrder: -950
+  noonLength: 0.08
+  horizonLength: 2.8
+  noonWidth: 0.45
+  horizonWidth: 1
+  lengthCurve: 1
+  offsetPerLength: 0.5
+  twilightHours: 1
 --- !u!1 &1713745077
 GameObject:
   m_ObjectHideFlags: 0
@@ -3035,7 +3775,14 @@ MonoBehaviour:
   maximumNightOpacity: 0.9
   globalLight: {fileID: 619394801}
   addShadowsToAllSprites: 1
+  ignoreShadowLayers:
+    serializedVersion: 2
+    m_Bits: 96
+  minCasterSortingOrder: -500
+  maxCasterWorldSize: 18
   shadowScanInterval: 1
+  flattenShadowsOnGround: 1
+  groundShadowSortingOrder: -950
   shadowSortingLayer: 
   shadowOrderOffset: -1
   dayShadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
@@ -3061,6 +3808,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1780393505}
   - component: {fileID: 1780393504}
+  - component: {fileID: 1780393506}
   m_Layer: 0
   m_Name: Sprites3_3 (1)
   m_TagString: Untagged
@@ -3143,6 +3891,33 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1780393506
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1780393503}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 041c167b13aef451190b173aa898ac2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
+  shadowMode: 0
+  customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
+  flatColorMaterial: {fileID: 0}
+  customSpriteMaterial: {fileID: 0}
+  shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
+  shadowSortingLayer: 
+  shadowSortingOrder: -950
+  noonLength: 0.08
+  horizonLength: 2.8
+  noonWidth: 0.45
+  horizonWidth: 1
+  lengthCurve: 1
+  offsetPerLength: 0.5
+  twilightHours: 1
 --- !u!1 &1811766944 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 7842797865111502779, guid: 5246c8280ce354af2a370ee09d07257a, type: 3}
@@ -3222,6 +3997,33 @@ SpriteRenderer:
   m_WasSpriteAssigned: 0
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &1811766951
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1811766944}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 041c167b13aef451190b173aa898ac2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
+  shadowMode: 0
+  customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
+  flatColorMaterial: {fileID: 0}
+  customSpriteMaterial: {fileID: 0}
+  shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
+  shadowSortingLayer: 
+  shadowSortingOrder: -950
+  noonLength: 0.08
+  horizonLength: 2.8
+  noonWidth: 0.45
+  horizonWidth: 1
+  lengthCurve: 1
+  offsetPerLength: 0.5
+  twilightHours: 1
 --- !u!1 &1878450507
 GameObject:
   m_ObjectHideFlags: 0
@@ -3406,8 +4208,75 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8055764989254567934, guid: 7d30268bede1e4ba48e6634d2d9599e6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1107017105}
   m_SourcePrefab: {fileID: 100100000, guid: 7d30268bede1e4ba48e6634d2d9599e6, type: 3}
+--- !u!1 &1902618472 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8055764989254567934, guid: 7d30268bede1e4ba48e6634d2d9599e6, type: 3}
+  m_PrefabInstance: {fileID: 8712011201178994527}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1902618476
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1902618472}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 041c167b13aef451190b173aa898ac2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
+  shadowMode: 0
+  customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
+  flatColorMaterial: {fileID: 0}
+  customSpriteMaterial: {fileID: 0}
+  shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
+  shadowSortingLayer: 
+  shadowSortingOrder: -950
+  noonLength: 0.08
+  horizonLength: 2.8
+  noonWidth: 0.45
+  horizonWidth: 1
+  lengthCurve: 1
+  offsetPerLength: 0.5
+  twilightHours: 1
+--- !u!1 &1925136791 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8055764989254567934, guid: 7d30268bede1e4ba48e6634d2d9599e6, type: 3}
+  m_PrefabInstance: {fileID: 197992539}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1925136795
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1925136791}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 041c167b13aef451190b173aa898ac2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
+  shadowMode: 0
+  customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
+  flatColorMaterial: {fileID: 0}
+  customSpriteMaterial: {fileID: 0}
+  shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
+  shadowSortingLayer: 
+  shadowSortingOrder: -950
+  noonLength: 0.08
+  horizonLength: 2.8
+  noonWidth: 0.45
+  horizonWidth: 1
+  lengthCurve: 1
+  offsetPerLength: 0.5
+  twilightHours: 1
 --- !u!1 &1965948560
 GameObject:
   m_ObjectHideFlags: 0
@@ -3647,8 +4516,46 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1908499640005470880, guid: f2941e2c3993b42b6bc6b14572b8bbed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1313888930}
+    - targetCorrespondingSourceObject: {fileID: 4028242611369741330, guid: f2941e2c3993b42b6bc6b14572b8bbed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1054086785}
   m_SourcePrefab: {fileID: 100100000, guid: f2941e2c3993b42b6bc6b14572b8bbed, type: 3}
+--- !u!1 &2048466603 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8055764989254567934, guid: 7d30268bede1e4ba48e6634d2d9599e6, type: 3}
+  m_PrefabInstance: {fileID: 1087161378}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2048466607
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2048466603}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 041c167b13aef451190b173aa898ac2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
+  shadowMode: 0
+  customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
+  flatColorMaterial: {fileID: 0}
+  customSpriteMaterial: {fileID: 0}
+  shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
+  shadowSortingLayer: 
+  shadowSortingOrder: -950
+  noonLength: 0.08
+  horizonLength: 2.8
+  noonWidth: 0.45
+  horizonWidth: 1
+  lengthCurve: 1
+  offsetPerLength: 0.5
+  twilightHours: 1
 --- !u!1 &2111826648
 GameObject:
   m_ObjectHideFlags: 0
@@ -3842,7 +4749,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8213720163602412469, guid: 8e729123a1747490abc068eb9b88c6a2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 911915647}
   m_SourcePrefab: {fileID: 100100000, guid: 8e729123a1747490abc068eb9b88c6a2, type: 3}
 --- !u!1001 &3798619109793706196
 PrefabInstance:
@@ -3964,7 +4874,13 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1908499640005470880, guid: f2941e2c3993b42b6bc6b14572b8bbed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1217098675}
+    - targetCorrespondingSourceObject: {fileID: 4028242611369741330, guid: f2941e2c3993b42b6bc6b14572b8bbed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 841324618}
   m_SourcePrefab: {fileID: 100100000, guid: f2941e2c3993b42b6bc6b14572b8bbed, type: 3}
 --- !u!1001 &8712011201178994527
 PrefabInstance:
@@ -4021,7 +4937,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8055764989254567934, guid: 7d30268bede1e4ba48e6634d2d9599e6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1902618476}
   m_SourcePrefab: {fileID: 100100000, guid: 7d30268bede1e4ba48e6634d2d9599e6, type: 3}
 --- !u!1001 &9033383689617998929
 PrefabInstance:
@@ -4095,7 +5014,11 @@ PrefabInstance:
       propertyPath: m_ConstrainProportionsScale
       value: 1
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 173885805992142612, guid: 5246c8280ce354af2a370ee09d07257a, type: 3}
+    - {fileID: 1294436013724380588, guid: 5246c8280ce354af2a370ee09d07257a, type: 3}
+    - {fileID: 242056802051632729, guid: 5246c8280ce354af2a370ee09d07257a, type: 3}
+    - {fileID: 123584506998272182, guid: 5246c8280ce354af2a370ee09d07257a, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
@@ -4105,6 +5028,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 7842797865111502779, guid: 5246c8280ce354af2a370ee09d07257a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1811766946}
+    - targetCorrespondingSourceObject: {fileID: 7842797865111502779, guid: 5246c8280ce354af2a370ee09d07257a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1811766951}
   m_SourcePrefab: {fileID: 100100000, guid: 5246c8280ce354af2a370ee09d07257a, type: 3}
 --- !u!1001 &9159930856598997558
 PrefabInstance:
@@ -4177,7 +5103,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6642862005104351409, guid: 521d1ba5c05d04633a893f737e7f3876, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1440630391}
   m_SourcePrefab: {fileID: 100100000, guid: 521d1ba5c05d04633a893f737e7f3876, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:

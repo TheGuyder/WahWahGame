@@ -108,12 +108,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
   shadowMode: 0
   customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
   flatColorMaterial: {fileID: 2100000, guid: 5a5c464af6cd841868aca31c589743b0, type: 2}
   customSpriteMaterial: {fileID: 0}
   shadowColor: {r: 0.15686275, g: 0.30980393, b: 0.49019608, a: 1}
   shadowSortingLayer: Shadows
-  orderInLayer: -1000
-  shadowLayerName: Shadow
+  shadowSortingOrder: -1000
   noonLength: 0.08
   horizonLength: 2.8
   noonWidth: 0.45
@@ -147,6 +147,7 @@ GameObject:
   - component: {fileID: 5135360839414385395}
   - component: {fileID: 1442551607055566166}
   - component: {fileID: 6238214534012198953}
+  - component: {fileID: 4236931324849124546}
   m_Layer: 0
   m_Name: Stump
   m_TagString: Untagged
@@ -279,6 +280,33 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::YSortable
   yOffset: 0
   isStatic: 0
+--- !u!114 &4236931324849124546
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1908499640005470880}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 041c167b13aef451190b173aa898ac2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
+  shadowMode: 0
+  customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
+  flatColorMaterial: {fileID: 0}
+  customSpriteMaterial: {fileID: 0}
+  shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
+  shadowSortingLayer: 
+  shadowSortingOrder: -950
+  noonLength: 0.08
+  horizonLength: 2.8
+  noonWidth: 0.45
+  horizonWidth: 1
+  lengthCurve: 1
+  offsetPerLength: 0.5
+  twilightHours: 1
 --- !u!1 &2191171676471262605
 GameObject:
   m_ObjectHideFlags: 0
@@ -383,6 +411,7 @@ GameObject:
   - component: {fileID: 5075981363620076243}
   - component: {fileID: 7204460594045910276}
   - component: {fileID: 6666843243748117491}
+  - component: {fileID: 8759956297179610217}
   m_Layer: 0
   m_Name: Trunk
   m_TagString: Untagged
@@ -525,6 +554,33 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::YSortable
   yOffset: 0
   isStatic: 0
+--- !u!114 &8759956297179610217
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4028242611369741330}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 041c167b13aef451190b173aa898ac2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
+  shadowMode: 0
+  customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
+  flatColorMaterial: {fileID: 0}
+  customSpriteMaterial: {fileID: 0}
+  shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
+  shadowSortingLayer: 
+  shadowSortingOrder: -950
+  noonLength: 0.08
+  horizonLength: 2.8
+  noonWidth: 0.45
+  horizonWidth: 1
+  lengthCurve: 1
+  offsetPerLength: 0.5
+  twilightHours: 1
 --- !u!1 &8568238923467608715
 GameObject:
   m_ObjectHideFlags: 0

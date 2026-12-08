@@ -33,13 +33,28 @@ public class DayNightShadowController : MonoBehaviour
     [SerializeField] private Light2D globalLight;
 
     [Header("Тени для спрайтов")]
-    [Tooltip("Добавлять тени ко всем активным SpriteRenderer, включая появившиеся во время игры.")]
+    [Tooltip("Добавлять тени ко всем подходящим SpriteRenderer (кроме фона/земли/UI), включая появившиеся во время игры.")]
     [SerializeField] private bool addShadowsToAllSprites = true;
+    [Tooltip("Слои объектов, для которых НЕ нужно генерировать тени (по умолчанию исключён UI и слой фона 6).")]
+    [SerializeField] private LayerMask ignoreShadowLayers = (1 << 5) | (1 << 6);
+    [Tooltip("Минимальный sortingOrder спрайта, чтобы он мог отбрасывать тень (отсекает фон с sortingOrder = -1000).")]
+    [SerializeField] private int minCasterSortingOrder = -500;
+    [Tooltip("Максимальный размер спрайта в мировых единицах, чтобы случайно не создать тень для огромного задника.")]
+    [SerializeField] private float maxCasterWorldSize = 18f;
     [Min(0.1f)]
     [SerializeField] private float shadowScanInterval = 1f;
+
+    [Header("Сортировка теней на земле")]
+    [Tooltip("Класть все тени в один слой на земле (выше фона, но ниже всех объектов), чтобы тени не рисовались поверх персонажей и кустов.")]
+    [SerializeField] private bool flattenShadowsOnGround = true;
+    [Tooltip("Order in Layer для всех теней на земле (фон в сцене = -1000, поэтому -950 лежит ровно на траве под всеми объектами).")]
+    [SerializeField] private int groundShadowSortingOrder = -950;
     [Tooltip("Пустое значение использует sorting layer самого спрайта.")]
     [SerializeField] private string shadowSortingLayer = "";
+    [Tooltip("Используется только если выключен Flatten Shadows On Ground.")]
     [SerializeField] private int shadowOrderOffset = -1;
+
+    [Header("Вид и геометрия теней")]
     [SerializeField] private Color dayShadowColor = new Color(0.06f, 0.08f, 0.12f, 1f);
     [Range(0f, 1f)]
     [SerializeField] private float dayShadowOpacity = 0.28f;
@@ -99,6 +114,8 @@ public class DayNightShadowController : MonoBehaviour
     public float TwilightHours => twilightHours;
     public string ShadowSortingLayer => shadowSortingLayer;
     public int ShadowOrderOffset => shadowOrderOffset;
+    public bool FlattenShadowsOnGround => flattenShadowsOnGround;
+    public int GroundShadowSortingOrder => groundShadowSortingOrder;
     public Color DayShadowColor => dayShadowColor;
     public float DayShadowOpacity => dayShadowOpacity;
 
@@ -156,6 +173,59 @@ public class DayNightShadowController : MonoBehaviour
         UpdateOverlaySize();
     }
 
+    /// <summary>
+    /// Проверяет, нужно ли игнорировать этот SpriteRenderer при создании тени
+    /// (отсекает фон bg, ночной оверлей, старые ручные тени и сами Generated Shadow).
+    /// </summary>
+    public static bool ShouldSkipRenderer(SpriteRenderer sr)
+    {
+        if (sr == null)
+            return true;
+
+        string objName = sr.gameObject.name;
+        if (objName == "Generated Shadow" || objName == "Day Night Screen Overlay")
+            return true;
+
+        // В сцене объект травы/фона называется "bg" (или "bg (1)", "bg (2)") и лежит на sortingOrder -1000
+        if (objName == "bg" || objName.StartsWith("bg "))
+            return true;
+
+        if (Instance != null)
+        {
+            if (sr == Instance.overlayRenderer)
+                return true;
+
+            if (((1 << sr.gameObject.layer) & Instance.ignoreShadowLayers.value) != 0)
+                return true;
+
+            if (sr.sortingOrder <= Instance.minCasterSortingOrder)
+                return true;
+
+            if (sr.sprite != null)
+            {
+                Bounds b = sr.bounds;
+                if (b.size.x > Instance.maxCasterWorldSize || b.size.y > Instance.maxCasterWorldSize)
+                    return true;
+            }
+        }
+        else
+        {
+            // Fallback, если DayNightShadow проснулся раньше контроллера
+            if (sr.gameObject.layer == 5 || sr.gameObject.layer == 6)
+                return true;
+            if (sr.sortingOrder <= -500)
+                return true;
+            if (sr.sprite != null)
+            {
+                Bounds b = sr.bounds;
+                if (b.size.x > 18f || b.size.y > 18f)
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
     private void ResolveGlobalLight()
     {
         if (globalLight != null && globalLight.lightType == Light2D.LightType.Global)
@@ -196,8 +266,16 @@ public class DayNightShadowController : MonoBehaviour
         {
             if (!spriteRenderer.enabled || spriteRenderer.sprite == null)
                 continue;
-            if (spriteRenderer == overlayRenderer)
+
+            if (ShouldSkipRenderer(spriteRenderer))
+            {
+                // Если на фон случайно уже повесили DayNightShadow в сцене — выключаем его
+                DayNightShadow existingBgShadow = spriteRenderer.GetComponent<DayNightShadow>();
+                if (existingBgShadow != null && existingBgShadow.enabled)
+                    existingBgShadow.enabled = false;
                 continue;
+            }
+
             if (spriteRenderer.GetComponentInParent<DayNightShadow>() != null)
                 continue;
             if (spriteRenderer.GetComponent<DayNightShadow>() == null)
