@@ -127,17 +127,9 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 3778938555922596935, guid: e238e4cc108b44bb5b01344be550f249, type: 3}
-      propertyPath: m_FlipX
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: 4413049108846386674, guid: e238e4cc108b44bb5b01344be550f249, type: 3}
       propertyPath: m_Name
       value: Tree2 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 4413049108846386674, guid: e238e4cc108b44bb5b01344be550f249, type: 3}
-      propertyPath: m_IsActive
-      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6642340395979018004, guid: e238e4cc108b44bb5b01344be550f249, type: 3}
       propertyPath: player
@@ -190,10 +182,7 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 8410566126285262140, guid: e238e4cc108b44bb5b01344be550f249, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 640128522}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e238e4cc108b44bb5b01344be550f249, type: 3}
 --- !u!4 &97498220 stripped
 Transform:
@@ -1150,38 +1139,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &640128518 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 8410566126285262140, guid: e238e4cc108b44bb5b01344be550f249, type: 3}
-  m_PrefabInstance: {fileID: 92159583}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &640128522
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 640128518}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 041c167b13aef451190b173aa898ac2a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
-  shadowMode: 0
-  customShadowSprite: {fileID: 0}
-  useControllerSettings: 1
-  flatColorMaterial: {fileID: 0}
-  customSpriteMaterial: {fileID: 0}
-  shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
-  shadowSortingLayer: 
-  shadowSortingOrder: -950
-  noonLength: 0.08
-  horizonLength: 2.8
-  noonWidth: 0.45
-  horizonWidth: 1
-  lengthCurve: 1
-  offsetPerLength: 0.5
-  twilightHours: 1
 --- !u!1 &657771039
 GameObject:
   m_ObjectHideFlags: 0
@@ -1319,11 +1276,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 657771039}
   m_CullTransparentMesh: 1
---- !u!1 &680098583 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 6642862005104351409, guid: 521d1ba5c05d04633a893f737e7f3876, type: 3}
-  m_PrefabInstance: {fileID: 9159930856598997558}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &708122033 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 4028242611369741330, guid: f2941e2c3993b42b6bc6b14572b8bbed, type: 3}
@@ -1719,70 +1671,6 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 835404850}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 041c167b13aef451190b173aa898ac2a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
-  shadowMode: 0
-  customShadowSprite: {fileID: 0}
-  useControllerSettings: 1
-  flatColorMaterial: {fileID: 0}
-  customSpriteMaterial: {fileID: 0}
-  shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
-  shadowSortingLayer: 
-  shadowSortingOrder: -950
-  noonLength: 0.08
-  horizonLength: 2.8
-  noonWidth: 0.45
-  horizonWidth: 1
-  lengthCurve: 1
-  offsetPerLength: 0.5
-  twilightHours: 1
---- !u!1 &841324613 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 4028242611369741330, guid: f2941e2c3993b42b6bc6b14572b8bbed, type: 3}
-  m_PrefabInstance: {fileID: 7859819384954917917}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &841324618
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 841324613}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 041c167b13aef451190b173aa898ac2a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
-  shadowMode: 0
-  customShadowSprite: {fileID: 0}
-  useControllerSettings: 1
-  flatColorMaterial: {fileID: 0}
-  customSpriteMaterial: {fileID: 0}
-  shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
-  shadowSortingLayer: 
-  shadowSortingOrder: -950
-  noonLength: 0.08
-  horizonLength: 2.8
-  noonWidth: 0.45
-  horizonWidth: 1
-  lengthCurve: 1
-  offsetPerLength: 0.5
-  twilightHours: 1
---- !u!1 &911915643 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 8213720163602412469, guid: 8e729123a1747490abc068eb9b88c6a2, type: 3}
-  m_PrefabInstance: {fileID: 2483173476843579445}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &911915647
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 911915643}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 041c167b13aef451190b173aa898ac2a, type: 3}
@@ -2536,38 +2424,6 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 1504169301}
   m_SourcePrefab: {fileID: 100100000, guid: 8e729123a1747490abc068eb9b88c6a2, type: 3}
---- !u!1 &1217098670 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 1908499640005470880, guid: f2941e2c3993b42b6bc6b14572b8bbed, type: 3}
-  m_PrefabInstance: {fileID: 7859819384954917917}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1217098675
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1217098670}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 041c167b13aef451190b173aa898ac2a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
-  shadowMode: 0
-  customShadowSprite: {fileID: 0}
-  useControllerSettings: 1
-  flatColorMaterial: {fileID: 0}
-  customSpriteMaterial: {fileID: 0}
-  shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
-  shadowSortingLayer: 
-  shadowSortingOrder: -950
-  noonLength: 0.08
-  horizonLength: 2.8
-  noonWidth: 0.45
-  horizonWidth: 1
-  lengthCurve: 1
-  offsetPerLength: 0.5
-  twilightHours: 1
 --- !u!1001 &1261846253
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3237,33 +3093,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7499878519476402953, guid: 521d1ba5c05d04633a893f737e7f3876, type: 3}
   m_PrefabInstance: {fileID: 9159930856598997558}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1440630391
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 680098583}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 041c167b13aef451190b173aa898ac2a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
-  shadowMode: 0
-  customShadowSprite: {fileID: 0}
-  useControllerSettings: 1
-  flatColorMaterial: {fileID: 0}
-  customSpriteMaterial: {fileID: 0}
-  shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
-  shadowSortingLayer: 
-  shadowSortingOrder: -950
-  noonLength: 0.08
-  horizonLength: 2.8
-  noonWidth: 0.45
-  horizonWidth: 1
-  lengthCurve: 1
-  offsetPerLength: 0.5
-  twilightHours: 1
 --- !u!1 &1467105501
 GameObject:
   m_ObjectHideFlags: 0
@@ -3918,112 +3747,6 @@ MonoBehaviour:
   lengthCurve: 1
   offsetPerLength: 0.5
   twilightHours: 1
---- !u!1 &1811766944 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 7842797865111502779, guid: 5246c8280ce354af2a370ee09d07257a, type: 3}
-  m_PrefabInstance: {fileID: 9033383689617998929}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1811766946
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1811766944}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c776079c47eb94cf6b0c761255aff670, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::YSortable
-  yOffset: 0
-  isStatic: 0
---- !u!212 &1811766947
-SpriteRenderer:
-  serializedVersion: 3
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1811766944}
-  m_Enabled: 1
-  m_CastShadows: 0
-  m_ReceiveShadows: 0
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 0
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 0
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 0
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_Sprite: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_FlipX: 0
-  m_FlipY: 0
-  m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
-  m_AdaptiveModeThreshold: 0.5
-  m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 0
-  m_SpriteSortPoint: 0
-  m_BlendShapeWeights: []
---- !u!114 &1811766951
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1811766944}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 041c167b13aef451190b173aa898ac2a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
-  shadowMode: 0
-  customShadowSprite: {fileID: 0}
-  useControllerSettings: 1
-  flatColorMaterial: {fileID: 0}
-  customSpriteMaterial: {fileID: 0}
-  shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
-  shadowSortingLayer: 
-  shadowSortingOrder: -950
-  noonLength: 0.08
-  horizonLength: 2.8
-  noonWidth: 0.45
-  horizonWidth: 1
-  lengthCurve: 1
-  offsetPerLength: 0.5
-  twilightHours: 1
 --- !u!1 &1878450507
 GameObject:
   m_ObjectHideFlags: 0
@@ -4213,38 +3936,6 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 1107017105}
   m_SourcePrefab: {fileID: 100100000, guid: 7d30268bede1e4ba48e6634d2d9599e6, type: 3}
---- !u!1 &1902618472 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 8055764989254567934, guid: 7d30268bede1e4ba48e6634d2d9599e6, type: 3}
-  m_PrefabInstance: {fileID: 8712011201178994527}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1902618476
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1902618472}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 041c167b13aef451190b173aa898ac2a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
-  shadowMode: 0
-  customShadowSprite: {fileID: 0}
-  useControllerSettings: 1
-  flatColorMaterial: {fileID: 0}
-  customSpriteMaterial: {fileID: 0}
-  shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
-  shadowSortingLayer: 
-  shadowSortingOrder: -950
-  noonLength: 0.08
-  horizonLength: 2.8
-  noonWidth: 0.45
-  horizonWidth: 1
-  lengthCurve: 1
-  offsetPerLength: 0.5
-  twilightHours: 1
 --- !u!1 &1925136791 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8055764989254567934, guid: 7d30268bede1e4ba48e6634d2d9599e6, type: 3}
@@ -4749,10 +4440,7 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 8213720163602412469, guid: 8e729123a1747490abc068eb9b88c6a2, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 911915647}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 8e729123a1747490abc068eb9b88c6a2, type: 3}
 --- !u!1001 &3798619109793706196
 PrefabInstance:
@@ -4823,10 +4511,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 7027560140144942254, guid: f2941e2c3993b42b6bc6b14572b8bbed, type: 3}
-      propertyPath: targetCamera
-      value: 
-      objectReference: {fileID: 519420031}
     - target: {fileID: 8568238923467608715, guid: f2941e2c3993b42b6bc6b14572b8bbed, type: 3}
       propertyPath: m_Name
       value: Tree
@@ -4874,13 +4558,7 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 1908499640005470880, guid: f2941e2c3993b42b6bc6b14572b8bbed, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1217098675}
-    - targetCorrespondingSourceObject: {fileID: 4028242611369741330, guid: f2941e2c3993b42b6bc6b14572b8bbed, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 841324618}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f2941e2c3993b42b6bc6b14572b8bbed, type: 3}
 --- !u!1001 &8712011201178994527
 PrefabInstance:
@@ -4937,10 +4615,7 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 8055764989254567934, guid: 7d30268bede1e4ba48e6634d2d9599e6, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1902618476}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 7d30268bede1e4ba48e6634d2d9599e6, type: 3}
 --- !u!1001 &9033383689617998929
 PrefabInstance:
@@ -4953,22 +4628,6 @@ PrefabInstance:
     - target: {fileID: 7842797865111502779, guid: 5246c8280ce354af2a370ee09d07257a, type: 3}
       propertyPath: m_Name
       value: Bush
-      objectReference: {fileID: 0}
-    - target: {fileID: 7842797865111502779, guid: 5246c8280ce354af2a370ee09d07257a, type: 3}
-      propertyPath: m_IsActive
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 7950295432694976901, guid: 5246c8280ce354af2a370ee09d07257a, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 7950295432694976901, guid: 5246c8280ce354af2a370ee09d07257a, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 7950295432694976901, guid: 5246c8280ce354af2a370ee09d07257a, type: 3}
-      propertyPath: m_LocalScale.z
-      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7950295432694976901, guid: 5246c8280ce354af2a370ee09d07257a, type: 3}
       propertyPath: m_LocalPosition.x
@@ -5010,27 +4669,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 7950295432694976901, guid: 5246c8280ce354af2a370ee09d07257a, type: 3}
-      propertyPath: m_ConstrainProportionsScale
-      value: 1
-      objectReference: {fileID: 0}
-    m_RemovedComponents:
-    - {fileID: 173885805992142612, guid: 5246c8280ce354af2a370ee09d07257a, type: 3}
-    - {fileID: 1294436013724380588, guid: 5246c8280ce354af2a370ee09d07257a, type: 3}
-    - {fileID: 242056802051632729, guid: 5246c8280ce354af2a370ee09d07257a, type: 3}
-    - {fileID: 123584506998272182, guid: 5246c8280ce354af2a370ee09d07257a, type: 3}
+    m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 7842797865111502779, guid: 5246c8280ce354af2a370ee09d07257a, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1811766947}
-    - targetCorrespondingSourceObject: {fileID: 7842797865111502779, guid: 5246c8280ce354af2a370ee09d07257a, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1811766946}
-    - targetCorrespondingSourceObject: {fileID: 7842797865111502779, guid: 5246c8280ce354af2a370ee09d07257a, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1811766951}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 5246c8280ce354af2a370ee09d07257a, type: 3}
 --- !u!1001 &9159930856598997558
 PrefabInstance:
@@ -5103,10 +4745,7 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 6642862005104351409, guid: 521d1ba5c05d04633a893f737e7f3876, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1440630391}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 521d1ba5c05d04633a893f737e7f3876, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
