@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 5044543549358473892}
   - component: {fileID: 4063952536231955529}
   - component: {fileID: 171981715621787583}
+  - component: {fileID: 6305980703972635343}
   m_Layer: 0
   m_Name: IMG_5106_0
   m_TagString: Untagged
@@ -107,6 +108,33 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::YSortable
   yOffset: 0
   isStatic: 0
+--- !u!114 &6305980703972635343
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8055764989254567934}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 041c167b13aef451190b173aa898ac2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
+  shadowMode: 0
+  customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
+  flatColorMaterial: {fileID: 0}
+  customSpriteMaterial: {fileID: 0}
+  shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
+  shadowSortingLayer: 
+  shadowSortingOrder: -950
+  noonLength: 0.08
+  horizonLength: 2.8
+  noonWidth: 0.45
+  horizonWidth: 1
+  lengthCurve: 1
+  offsetPerLength: 0.5
+  twilightHours: 1
 --- !u!1 &8758803227055530095
 GameObject:
   m_ObjectHideFlags: 0
@@ -210,9 +238,11 @@ MonoBehaviour:
     chance: 1
     resultItem: {fileID: 0}
     replaceTargetWith: {fileID: 4758414665203496035, guid: a76cda180a27942ed81c5a0e0f44afcc, type: 3}
+    consumeHeldItem: 1
     onTriggered:
       m_PersistentCalls:
         m_Calls: []
+  placeDistance: 1.5
   onHit:
     m_PersistentCalls:
       m_Calls: []

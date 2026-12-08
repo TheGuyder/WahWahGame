@@ -173,6 +173,7 @@ GameObject:
   - component: {fileID: 4687724984910842739}
   - component: {fileID: 3778938555922596935}
   - component: {fileID: 1187226697690508143}
+  - component: {fileID: 743424372838172926}
   m_Layer: 7
   m_Name: IMG_5107_4
   m_TagString: Untagged
@@ -246,7 +247,7 @@ SpriteRenderer:
   m_MaskInteraction: 0
   m_Sprite: {fileID: 1949912481, guid: 814166f7a1bd441688dc82a11fbdf912, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_FlipX: 0
+  m_FlipX: 1
   m_FlipY: 0
   m_DrawMode: 0
   m_Size: {x: 4.490588, y: 10.259999}
@@ -269,3 +270,30 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::YSortable
   yOffset: 0
   isStatic: 0
+--- !u!114 &743424372838172926
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8410566126285262140}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 041c167b13aef451190b173aa898ac2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
+  shadowMode: 0
+  customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
+  flatColorMaterial: {fileID: 0}
+  customSpriteMaterial: {fileID: 0}
+  shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
+  shadowSortingLayer: 
+  shadowSortingOrder: -950
+  noonLength: 0.08
+  horizonLength: 2.8
+  noonWidth: 0.45
+  horizonWidth: 1
+  lengthCurve: 1
+  offsetPerLength: 0.5
+  twilightHours: 1

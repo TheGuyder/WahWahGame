@@ -108,12 +108,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
   shadowMode: 0
   customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
   flatColorMaterial: {fileID: 2100000, guid: 5a5c464af6cd841868aca31c589743b0, type: 2}
   customSpriteMaterial: {fileID: 0}
   shadowColor: {r: 0.15503736, g: 0.3081545, b: 0.49056602, a: 1}
   shadowSortingLayer: Shadows
-  orderInLayer: -1000
-  shadowLayerName: Shadow
+  shadowSortingOrder: -1000
   noonLength: 0.08
   horizonLength: 2.8
   noonWidth: 0.45
@@ -504,6 +504,7 @@ GameObject:
   - component: {fileID: 7499878519476402953}
   - component: {fileID: 6839343810139540233}
   - component: {fileID: 3686158473416706439}
+  - component: {fileID: 5470481301509911112}
   m_Layer: 0
   m_Name: hand
   m_TagString: Untagged
@@ -598,6 +599,33 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c687c6e9e862440dc9b91c4b6874d39b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HandItemDisplay
+--- !u!114 &5470481301509911112
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6642862005104351409}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 041c167b13aef451190b173aa898ac2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
+  shadowMode: 0
+  customShadowSprite: {fileID: 0}
+  useControllerSettings: 1
+  flatColorMaterial: {fileID: 0}
+  customSpriteMaterial: {fileID: 0}
+  shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
+  shadowSortingLayer: 
+  shadowSortingOrder: -950
+  noonLength: 0.08
+  horizonLength: 2.8
+  noonWidth: 0.45
+  horizonWidth: 1
+  lengthCurve: 1
+  offsetPerLength: 0.5
+  twilightHours: 1
 --- !u!1 &7150361344436934985
 GameObject:
   m_ObjectHideFlags: 0
