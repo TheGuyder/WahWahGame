@@ -30,13 +30,13 @@ public class DayNightShadowController : MonoBehaviour
     [SerializeField] private AnimationCurve lightingIntensity = CreateDefaultLightingCurve();
     [Tooltip("Непрозрачность ночного слоя поверх сцены. Горизонтальная ось: 0–24 часа.")]
     [SerializeField] private AnimationCurve screenDarkness = CreateDefaultDarknessCurve();
-    [Tooltip("Дополнительный множитель темноты глобального света ночью (меньше = темнее ночь).")]
+    [Tooltip("Яркость глобального 2D-света ночью: меньше = темнее, больше = светлее. Работает вместе с Maximum Night Opacity.")]
     [Range(0.05f, 1f)]
-    [SerializeField] private float nightAmbientLightMultiplier = 0.42f;
+    [SerializeField] private float nightAmbientLightMultiplier = 0.8f;
     [SerializeField] private Color nightOverlayColor = new Color(0.008f, 0.015f, 0.06f, 1f);
-    [Tooltip("Плотность ночного затемнения экрана (0.88–0.96 даёт густую атмосферную ночь).")]
+    [Tooltip("Степень затемнения ночным слоем: 0 = без слоя, больше = темнее. Яркость самого света отдельно регулируется Night Ambient Light Multiplier.")]
     [Range(0f, 0.98f)]
-    [SerializeField] private float maximumNightOpacity = 0.93f;
+    [SerializeField] private float maximumNightOpacity = 0.45f;
     [Tooltip("Если не назначен, контроллер найдёт или создаст глобальный 2D-свет.")]
     [SerializeField] private Light2D globalLight;
 
@@ -236,18 +236,11 @@ public class DayNightShadowController : MonoBehaviour
     }
 
     /// <summary>
-    /// Обновляет устаревшие сериализованные значения из старой сцены:
-    /// делает ночь по-настоящему тёмной и привязывает вращающиеся тени ровно к корням/ногам.
+    /// Обновляет устаревшие настройки геометрии теней из старой сцены.
+    /// Настройки освещения и ночи намеренно не переопределяются.
     /// </summary>
     private void EnsureModernDefaultsOnSceneData()
     {
-        // Делаем ночной фильтр глубоким и плотным
-        if (maximumNightOpacity < 0.92f)
-            maximumNightOpacity = 0.93f;
-
-        if (nightOverlayColor.b > 0.12f || nightOverlayColor.g > 0.035f)
-            nightOverlayColor = new Color(0.008f, 0.015f, 0.06f, 1f);
-
         // В старой версии shadowOffsetPerLength был равен 0.5, из-за чего при вращении вокруг дерева
         // длинная тень отрывалась бы от ствола. Сбрасываем в 0, чтобы основание стояло ровно у корней.
         if (Mathf.Approximately(shadowOffsetPerLength, 0.5f))
@@ -870,7 +863,7 @@ public class DayNightShadowController : MonoBehaviour
         {
             // Приглушаем и охлаждаем глобальный 2D-свет ночью, чтобы ночь была глубокой и тёмной, а костры — контрастными
             Color baseLightColor = lightingColor.Evaluate(timeOfDay);
-            Color deepNightTint = new Color(0.26f, 0.36f, 0.66f, 1f);
+            Color deepNightTint = new Color(0.65f, 0.72f, 0.88f, 1f);
             globalLight.color = Color.Lerp(baseLightColor, baseLightColor * deepNightTint, nightBlend);
 
             float rawIntensity = Mathf.Max(0f, lightingIntensity.Evaluate(timeOfDay));
@@ -939,22 +932,22 @@ public class DayNightShadowController : MonoBehaviour
     private static AnimationCurve CreateDefaultLightingCurve()
     {
         return new AnimationCurve(
-            new Keyframe(0f, 0.24f), new Keyframe(4f / 24f, 0.24f),
-            new Keyframe(5f / 24f, 0.45f), new Keyframe(7f / 24f, 0.9f),
+            new Keyframe(0f, 0.40f), new Keyframe(4f / 24f, 0.40f),
+            new Keyframe(5f / 24f, 0.58f), new Keyframe(7f / 24f, 0.95f),
             new Keyframe(10f / 24f, 1.05f), new Keyframe(12.5f / 24f, 1.15f),
-            new Keyframe(15f / 24f, 1.05f), new Keyframe(17f / 24f, 0.85f),
-            new Keyframe(19f / 24f, 0.5f), new Keyframe(21f / 24f, 0.24f),
-            new Keyframe(1f, 0.24f));
+            new Keyframe(15f / 24f, 1.05f), new Keyframe(17f / 24f, 0.92f),
+            new Keyframe(19f / 24f, 0.65f), new Keyframe(21f / 24f, 0.40f),
+            new Keyframe(1f, 0.40f));
     }
 
     private static AnimationCurve CreateDefaultDarknessCurve()
     {
         return new AnimationCurve(
             new Keyframe(0f, 1f), new Keyframe(4f / 24f, 1f),
-            new Keyframe(5f / 24f, 0.55f), new Keyframe(6f / 24f, 0.28f),
-            new Keyframe(7f / 24f, 0.08f), new Keyframe(8f / 24f, 0f),
-            new Keyframe(16f / 24f, 0f), new Keyframe(18f / 24f, 0.08f),
-            new Keyframe(19f / 24f, 0.32f), new Keyframe(20f / 24f, 0.7f),
+            new Keyframe(5f / 24f, 0.45f), new Keyframe(6f / 24f, 0.22f),
+            new Keyframe(7f / 24f, 0.06f), new Keyframe(8f / 24f, 0f),
+            new Keyframe(16f / 24f, 0f), new Keyframe(18f / 24f, 0.06f),
+            new Keyframe(19f / 24f, 0.25f), new Keyframe(20f / 24f, 0.6f),
             new Keyframe(21f / 24f, 1f), new Keyframe(1f, 1f));
     }
 
