@@ -3426,13 +3426,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 14057329ea44c431e9ebbcf72737e8c1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DayNightShadowController
-  currentHour: 0
+  currentHour: 7.1
   advanceTime: 1
   sunriseHour: 5
   sunsetHour: 19
   fullNightStartHour: 21
   fullNightEndHour: 4
-  secondsPerGameDay: 100
+  secondsPerGameDay: 1000
   lightingColor:
     serializedVersion: 2
     key0: {r: 0.3, g: 0.38, b: 0.72, a: 1}
@@ -3684,7 +3684,7 @@ MonoBehaviour:
     m_RotationOrder: 4
   nightAmbientLightMultiplier: 0.8
   nightOverlayColor: {r: 0.008, g: 0.015, b: 0.06, a: 1}
-  maximumNightOpacity: 0.147
+  maximumNightOpacity: 0.906
   globalLight: {fileID: 619394801}
   addShadowsToAllSprites: 1
   ignoreShadowLayers:
