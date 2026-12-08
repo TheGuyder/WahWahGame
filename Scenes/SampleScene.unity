@@ -3562,29 +3562,30 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DayNightShadowController
   currentHour: 0
-  sunriseHour: 6
-  sunsetHour: 18
-  fullNightStartHour: 20
+  advanceTime: 1
+  sunriseHour: 5
+  sunsetHour: 19
+  fullNightStartHour: 21
   fullNightEndHour: 4
   secondsPerGameDay: 50
   lightingColor:
     serializedVersion: 2
-    key0: {r: 1, g: 1, b: 1, a: 1}
-    key1: {r: 1, g: 1, b: 1, a: 1}
-    key2: {r: 0, g: 0, b: 0, a: 0}
-    key3: {r: 0, g: 0, b: 0, a: 0}
-    key4: {r: 0, g: 0, b: 0, a: 0}
-    key5: {r: 0, g: 0, b: 0, a: 0}
-    key6: {r: 0, g: 0, b: 0, a: 0}
-    key7: {r: 0, g: 0, b: 0, a: 0}
+    key0: {r: 0.3, g: 0.38, b: 0.72, a: 1}
+    key1: {r: 0.46, g: 0.4, b: 0.72, a: 1}
+    key2: {r: 1, g: 0.57, b: 0.28, a: 1}
+    key3: {r: 1, g: 0.91, b: 0.75, a: 1}
+    key4: {r: 1, g: 0.98, b: 0.92, a: 1}
+    key5: {r: 1, g: 0.84, b: 0.59, a: 1}
+    key6: {r: 1, g: 0.53, b: 0.22, a: 1}
+    key7: {r: 0.3, g: 0.38, b: 0.72, a: 1}
     ctime0: 0
-    ctime1: 65535
-    ctime2: 0
-    ctime3: 0
-    ctime4: 0
-    ctime5: 0
-    ctime6: 0
-    ctime7: 0
+    ctime1: 10922
+    ctime2: 15018
+    ctime3: 21845
+    ctime4: 34133
+    ctime5: 43690
+    ctime6: 50517
+    ctime7: 57343
     atime0: 0
     atime1: 65535
     atime2: 0
@@ -3595,13 +3596,13 @@ MonoBehaviour:
     atime7: 0
     m_Mode: 0
     m_ColorSpace: -1
-    m_NumColorKeys: 2
+    m_NumColorKeys: 8
     m_NumAlphaKeys: 2
   lightingIntensity:
     serializedVersion: 2
     m_Curve:
     - serializedVersion: 3
-      time: 0
+      time: 0.000000000
       value: 0.24
       inSlope: 0
       outSlope: 0
@@ -3610,7 +3611,7 @@ MonoBehaviour:
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
-      time: 0.20833333
+      time: 0.166666667
       value: 0.24
       inSlope: 0
       outSlope: 0
@@ -3619,8 +3620,8 @@ MonoBehaviour:
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
-      time: 0.25
-      value: 0.82
+      time: 0.208333333
+      value: 0.45
       inSlope: 0
       outSlope: 0
       tangentMode: 0
@@ -3628,7 +3629,25 @@ MonoBehaviour:
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
-      time: 0.33333334
+      time: 0.291666667
+      value: 0.9
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.416666667
+      value: 1.05
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.520833333
       value: 1.15
       inSlope: 0
       outSlope: 0
@@ -3637,8 +3656,8 @@ MonoBehaviour:
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
-      time: 0.5
-      value: 0.98
+      time: 0.625000000
+      value: 1.05
       inSlope: 0
       outSlope: 0
       tangentMode: 0
@@ -3646,8 +3665,8 @@ MonoBehaviour:
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
-      time: 0.6666667
-      value: 0.86
+      time: 0.708333333
+      value: 0.85
       inSlope: 0
       outSlope: 0
       tangentMode: 0
@@ -3655,8 +3674,8 @@ MonoBehaviour:
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
-      time: 0.75
-      value: 0.72
+      time: 0.791666667
+      value: 0.5
       inSlope: 0
       outSlope: 0
       tangentMode: 0
@@ -3664,7 +3683,7 @@ MonoBehaviour:
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
-      time: 0.8333333
+      time: 0.875000000
       value: 0.24
       inSlope: 0
       outSlope: 0
@@ -3673,7 +3692,7 @@ MonoBehaviour:
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
-      time: 1
+      time: 1.000000000
       value: 0.24
       inSlope: 0
       outSlope: 0
@@ -3688,7 +3707,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Curve:
     - serializedVersion: 3
-      time: 0
+      time: 0.000000000
       value: 1
       inSlope: 0
       outSlope: 0
@@ -3697,7 +3716,7 @@ MonoBehaviour:
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
-      time: 0.20833333
+      time: 0.166666667
       value: 1
       inSlope: 0
       outSlope: 0
@@ -3706,8 +3725,8 @@ MonoBehaviour:
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
-      time: 0.25
-      value: 0.38
+      time: 0.208333333
+      value: 0.55
       inSlope: 0
       outSlope: 0
       tangentMode: 0
@@ -3715,8 +3734,8 @@ MonoBehaviour:
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
-      time: 0.33333334
-      value: 0
+      time: 0.250000000
+      value: 0.28
       inSlope: 0
       outSlope: 0
       tangentMode: 0
@@ -3724,16 +3743,7 @@ MonoBehaviour:
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
-      time: 0.5
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 0.6666667
+      time: 0.291666667
       value: 0.08
       inSlope: 0
       outSlope: 0
@@ -3742,8 +3752,8 @@ MonoBehaviour:
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
-      time: 0.75
-      value: 0.35
+      time: 0.333333333
+      value: 0
       inSlope: 0
       outSlope: 0
       tangentMode: 0
@@ -3751,7 +3761,43 @@ MonoBehaviour:
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
-      time: 0.8333333
+      time: 0.666666667
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.750000000
+      value: 0.08
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.791666667
+      value: 0.32
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.833333333
+      value: 0.7
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.875000000
       value: 1
       inSlope: 0
       outSlope: 0
@@ -3760,7 +3806,7 @@ MonoBehaviour:
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
-      time: 1
+      time: 1.000000000
       value: 1
       inSlope: 0
       outSlope: 0
@@ -3771,8 +3817,9 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  nightOverlayColor: {r: 0.01512994, g: 0.04726872, b: 0.18867922, a: 1}
-  maximumNightOpacity: 0.9
+  nightAmbientLightMultiplier: 0.42
+  nightOverlayColor: {r: 0.008, g: 0.015, b: 0.06, a: 1}
+  maximumNightOpacity: 0.93
   globalLight: {fileID: 619394801}
   addShadowsToAllSprites: 1
   ignoreShadowLayers:
@@ -3781,23 +3828,35 @@ MonoBehaviour:
   minCasterSortingOrder: -500
   maxCasterWorldSize: 18
   shadowScanInterval: 1
-  flattenShadowsOnGround: 1
   groundShadowSortingOrder: -950
   shadowSortingLayer: 
-  shadowOrderOffset: -1
-  dayShadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
-  dayShadowOpacity: 0.28
-  nightShadowColor: {r: 0.025, g: 0.045, b: 0.13, a: 1}
-  nightShadowOpacity: 0.12
-  noonShadowLength: 0.08
+  shadowMapResolutionScale: 1
+  offscreenShadowMargin: 5
+  sunriseAzimuth: 98
+  noonAzimuth: 180
+  sunsetAzimuth: 262
+  topDownPerspectiveY: 0.68
+  noonShadowLength: 0.28
   horizonShadowLength: 2.8
-  noonShadowWidth: 0.45
+  noonShadowWidth: 0.85
   horizonShadowWidth: 1
-  shadowLengthCurve: 1
-  shadowOffsetPerLength: 0.5
-  twilightHours: 1
+  shadowLengthCurve: 1.1
+  shadowOffsetPerLength: 0
+  noonMinBlur: 0
+  horizonMaxBlur: 8
+  nightMoonBlur: 9
+  blurIterations: 2
+  dayShadowColor: {r: 0.04, g: 0.07, b: 0.12, a: 1}
+  dayShadowOpacity: 0.42
+  twilightShadowColor: {r: 0.08, g: 0.06, b: 0.18, a: 1}
+  nightShadowColor: {r: 0.01, g: 0.02, b: 0.07, a: 1}
+  nightShadowOpacity: 0.12
+  twilightHours: 1.5
+  shadowMapShader: {fileID: 0}
+  shadowCompositeShader: {fileID: 0}
   shadowMaterial: {fileID: 0}
   nightOverlayTemplate: {fileID: 0}
+  shadowOrderOffset: -1
 --- !u!1 &1780393503
 GameObject:
   m_ObjectHideFlags: 0
