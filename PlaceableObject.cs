@@ -8,14 +8,13 @@ using UnityEngine;
 // 2) Примагничивание — какие объекты могут вставать на этот объект или рядом с ним.
 // 3) Отрисовку стака — объект, который стоит выше, всегда рисуется поверх нижнего.
 //
-// ВАЖНО (что было не так раньше):
-//   * Размеры больше не берутся как "прямоугольник по осям X/Y". У бревна спрайт наклонён,
-//     поэтому такой прямоугольник сильно больше самого бревна, и примагничивание
-//     "улетало" на пол-бревна в сторону. Теперь считается ПРИЖАТЫЙ прямоугольник
-//     (повёрнутый вдоль бревна) — по точкам коллайдеров.
-//   * Стак теперь строится по цепочке "верх нижнего -> низ верхнего", и объект,
-//     который уже занял место сверху, исключается из вариантов примагничивания.
-//     Поэтому третье бревно встаёт на второе, а не пытается влезть на первое.
+// Как считается геометрия (это главное):
+//   * по точкам коллайдеров текущего варианта считается ПРИЖАТЫЙ прямоугольник
+//     (axis — вдоль бревна, perp — поперёк, всегда "вверх" по экрану);
+//   * вдоль этих осей восстанавливаются ОПОРНЫЕ ЛИНИИ — крайние точки, реально
+//     существующие в контуре бревна. Для наклонного бревна это даёт честный
+//     "торец", а не угол пустого прямоугольника.
+//   * благодаря этому сосед ставится вплотную, даже если спрайт наклонён.
 public class PlaceableObject : MonoBehaviour
 {
     [System.Flags]
@@ -29,6 +28,17 @@ public class PlaceableObject : MonoBehaviour
         All = 15
     }
 
+    // Как ставить соседа, который лежит В ТОМ ЖЕ направлении (оба бревна вертикальные или оба горизонтальные)
+    public enum SideMode
+    {
+        // Ряд получается ровным по высоте: сосед ставится на том же Y, сдвиг только по экрану X.
+        // Брёвна при этом слегка перекрываются (см. Same Column Overlap) — так выглядит поленница.
+        SameHeight = 0,
+        // Сосед прижимается к бревну по перпендикуляру: касается краем, но из-за наклона спрайта
+        // уходит чуть по диагонали.
+        Flush = 1
+    }
+
     [System.Serializable]
     public class Variant
     {
@@ -36,16 +46,16 @@ public class PlaceableObject : MonoBehaviour
         public GameObject root;
 
         [Tooltip("Необязательно: точка, в которую встаёт НИЗ объекта, поставленного сверху ('верх' бревна). " +
-                 "Пусто — считается от прижатого прямоугольника по коллайдеру: центр + нормаль * половина толщины")]
+                 "Пусто — считается от прижатого прямоугольника по коллайдеру")]
         public Transform topSnapPoint;
 
         [Tooltip("Необязательно: точка самого объекта, которая ложится на верх нижнего объекта ('низ' бревна). " +
-                 "Пусто — считается от прижатого прямоугольника: центр - нормаль * половина толщины")]
+                 "Пусто — считается от прижатого прямоугольника по коллайдеру")]
         public Transform bottomSnapPoint;
     }
 
     [Header("Повороты (переключение вариантов)")]
-    [Tooltip("Один вариант на каждое положение (например, 2: вертикальное и горизонтальное бревно). " +
+    [Tooltip("Один вариант на каждое положение (например 2: вертикальное и горизонтальное бревно). " +
              "Если пусто или 1 — поворачивать нечем")]
     public Variant[] variants;
 
@@ -55,8 +65,8 @@ public class PlaceableObject : MonoBehaviour
 
     [Header("Можно ставить другие объекты СВЕРХУ")]
     public bool acceptsTopSnap = false;
-    [Tooltip("Если игрок ближе этого расстояния до коллайдера объекта — к его верху можно примагнититься")]
-    public float topSnapDistance = 1.2f;
+    [Tooltip("Если игрок ближе этого расстояния до следа объекта на земле — к его верху можно примагнититься")]
+    public float topSnapDistance = 1.6f;
     [Range(0f, 0.95f)]
     [Tooltip("Насколько верхний объект \"утапливается\" в нижний. 0 — ровно впритык (края соприкасаются), " +
              "0.5 — верхний входит в нижний на пол-толщины (так брёвна лежат в поленнице)")]
@@ -64,22 +74,39 @@ public class PlaceableObject : MonoBehaviour
 
     [Header("Можно ставить другие объекты РЯДОМ")]
     public bool acceptsSideSnap = false;
-    [Tooltip("Если игрок ближе этого расстояния до коллайдера объекта — рядом с ним можно примагнититься")]
+    [Tooltip("Если игрок ближе этого расстояния до следа объекта на земле — рядом с ним можно примагнититься")]
     public float sideSnapDistance = 2.5f;
-    [Tooltip("С каких сторон можно ставить рядом. Сторона определяется по нормали бревна: " +
-             "Up/Down — поперёк 'выше/ниже' на экране, Left/Right — с торцов")]
+    [Tooltip("С каких сторон можно ставить рядом. Up/Down — поперёк бревна (выше/ниже на экране) " +
+             "и у торцов, Left/Right — с торцов бревна")]
     public SnapSides sideSnapSides = SnapSides.All;
     [Tooltip("Зазор между краями при установке сбоку (0 — вплотную)")]
     public float sideGap = 0.02f;
+
+    [Header("Рядом: как совмещать соседа с этим объектом")]
+    [Tooltip("Объекты считаются 'одинаковыми', если угол между их вариантами меньше этого (градусы). " +
+             "Для одинаковых объектов сосед кладётся на ТОМ ЖЕ уровне поперёк: низ в низ, верх в верх, " +
+             "поэтому вертикальное бревно к вертикальному встаёт ровно, без диагонали")]
+    public float sameDirectionAngle = 25f;
+    [Tooltip("Как ставить соседа того же направления: ровным рядом по высоте или впритык по перпендикуляру")]
+    public SideMode sameColumnMode = SideMode.SameHeight;
+    [Range(0f, 0.9f)]
+    [Tooltip("Насколько соседи в ровном ряду перекрываются по экрану X. 0 — только касаются углами " +
+             "(между ними будет клин из-за наклона спрайта), 0.15 — аккуратный ряд")]
+    public float sameColumnOverlap = 0.15f;
     [Range(0f, 1f)]
-    [Tooltip("Насколько соседние брёвна сдвигаются вдоль своей длины (кладка 'в перевязку'). " +
-             "0 — начинаются ровно друг над другом, 0.5 — со сдвигом на пол-длины")]
-    public float sideShift = 0.5f;
+    [Tooltip("Сдвиг вдоль бревна для соседа того же направления в режиме 'Впритык'")]
+    public float sideShiftSame = 0f;
+    [Range(0f, 1f)]
+    [Tooltip("Сдвиг вдоль объекта для соседа, который лежит ПОПЕРЁК (вертикальное бревно к горизонтальному " +
+             "и наоборот). 0.5 — сосед сдвинут на пол-длины")]
+    public float sideShiftCross = 0.5f;
+    [Range(0f, 1f)]
+    [Tooltip("Насколько сосед может выйти за торцы объекта. 0 — не выходит вовсе")]
+    public float sideOverhang = 0f;
 
     [Header("Отрисовка стака")]
     [Tooltip("На сколько поднимается sortingOrder за каждый уровень стака. " +
-             "Должно быть больше 100 * толщина объекта: Y-сортировка умножает Y на 100, " +
-             "поэтому маленький шаг (например 10) не спасает от того, что верхний уходит за нижний")]
+             "Автоматически не меньше 100 * толщина объекта, поэтому маленькое значение не ломает слои")]
     public int stackSortingStep = 100;
 
     // Все активные поставленные объекты — по этому списку призрак ищет, к чему примагнититься.
@@ -179,6 +206,9 @@ public class PlaceableObject : MonoBehaviour
     private Footprint cachedFootprint;
     private bool footprintCached;
     private Vector3 footprintCachedAt;
+
+    private float variantAngle;
+    private bool variantAngleCached;
 
     void Awake()
     {
@@ -333,6 +363,7 @@ public class PlaceableObject : MonoBehaviour
 
         VariantIndex = index;
         footprintCached = false;
+        variantAngleCached = false;
     }
 
     // ------------------------------------------------------------------ геометрия
@@ -455,7 +486,7 @@ public class PlaceableObject : MonoBehaviour
         return fp;
     }
 
-    // Границы по коллайдерам текущего варианта (нужны только для дистанции "игрок -> объект")
+    // Границы по коллайдерам текущего варианта (нужны только для отладочной отрисовки)
     public Bounds GetBounds()
     {
         Shape[] shapes = GetActiveShapes();
@@ -538,6 +569,114 @@ public class PlaceableObject : MonoBehaviour
         return variants[i];
     }
 
+    // ------------------------------------------------------------------ направление рисунка
+
+    // Насколько бревно "нарисовано вдоль Y" (единичный вектор направления рисунка).
+    // Нужно, чтобы понять: вертикальное бревно перед нами или горизонтальное.
+    // Считается по ОСИ СПРАЙТА, поэтому работает даже если коллайдер сделан неточно.
+    public Vector2 SpriteDirection
+    {
+        get
+        {
+            float a = VariantAngle * Mathf.Deg2Rad;
+            return new Vector2(-Mathf.Sin(a), Mathf.Cos(a));
+        }
+    }
+
+    // Угол поворота рисунка относительно вертикали: 0 — бревно нарисовано вертикально,
+    // 90 — горизонтально. Берётся из спрайта, а если спрайта нет — из формы коллайдера.
+    public float VariantAngle
+    {
+        get
+        {
+            if (!variantAngleCached)
+            {
+                variantAngle = ComputeVariantAngle();
+                variantAngleCached = true;
+            }
+            return variantAngle;
+        }
+    }
+
+    private float ComputeVariantAngle()
+    {
+        Variant v = CurrentVariant();
+        Transform root = v != null && v.root != null ? v.root.transform : null;
+
+        if (root != null)
+        {
+            SpriteRenderer sr = root.GetComponentInChildren<SpriteRenderer>(true);
+            if (sr != null && sr.sprite != null)
+            {
+                Vector3 up = sr.transform.TransformDirection(Vector3.up);
+                float a = Mathf.Atan2(-up.x, up.y);
+                if (Mathf.Abs(a) > Mathf.PI * 0.5f) a -= Mathf.Sign(a) * Mathf.PI; // приводим к [-90, 90]
+                return a * Mathf.Rad2Deg;
+            }
+        }
+
+        Footprint f = GetFootprint();
+        return -Mathf.Atan2(f.axis.x, f.axis.y) * Mathf.Rad2Deg;
+    }
+
+    // Лежит ли объект "в том же направлении", что и другой (с учётом допуска)
+    // Итоговый sortingOrder, который получит объект на этом уровне стака
+    public int SortingOrderForLevel(int level)
+    {
+        int step = stackSortingStep;
+        int thicknessStep = Mathf.CeilToInt(GetFootprint().thickness * 100f);
+        if (thicknessStep > step) step = thicknessStep;
+
+        return YSortManager.OrderForY(GetColumnBaseY()) + level * step;
+    }
+
+    public bool SameDirectionAs(PlaceableObject other, float angleTolerance)
+    {
+        if (other == null) return false;
+        return Mathf.Abs(Mathf.DeltaAngle(VariantAngle, other.VariantAngle)) <= angleTolerance;
+    }
+
+    // Ширина силуэта объекта по экрану X (нужна, чтобы ставить ровный ряд)
+    public static float ScreenWidth(Footprint f)
+    {
+        Vector2 a = f.axis * (f.length * 0.5f);
+        Vector2 n = f.perp * (f.thickness * 0.5f);
+
+        float minX = float.MaxValue, maxX = float.MinValue;
+        for (int i = 0; i < 4; i++)
+        {
+            Vector2 corner = f.center;
+            if ((i & 1) == 0) corner += a; else corner -= a;
+            if ((i & 2) == 0) corner += n; else corner -= n;
+
+            if (corner.x < minX) minX = corner.x;
+            if (corner.x > maxX) maxX = corner.x;
+        }
+        return maxX - minX;
+    }
+
+    // Габариты силуэта на экране (по осям X/Y), нужны чтобы понять, с какой стороны стоит игрок
+    public static void ScreenBounds(Footprint f, out float minX, out float maxX, out float minY, out float maxY)
+    {
+        Vector2 a = f.axis * (f.length * 0.5f);
+        Vector2 n = f.perp * (f.thickness * 0.5f);
+
+        minX = float.MaxValue; maxX = float.MinValue;
+        minY = float.MaxValue; maxY = float.MinValue;
+
+        for (int i = 0; i < 4; i++)
+        {
+            Vector2 corner = f.center;
+            corner += ((i & 1) == 0) ? a : -a;
+            corner += ((i & 2) == 0) ? n : -n;
+
+            if (corner.x < minX) minX = corner.x;
+            if (corner.x > maxX) maxX = corner.x;
+            if (corner.y < minY) minY = corner.y;
+            if (corner.y > maxY) maxY = corner.y;
+        }
+    }
+
     // Расстояние от точки до "следа" объекта на земле (прижатый прямоугольник).
     // Считается БЕЗ учёта высоты стака: иначе до верхних брёвен поленницы было бы
     // не дотянуться, и выше двух-трёх брёвен строить бы не получилось.
@@ -577,16 +716,44 @@ public class PlaceableObject : MonoBehaviour
         if (isActiveAndEnabled) RefreshSorting();
     }
 
+    // Объект считается частью той же колонны, если его НИЖНИЙ объект тот же самый.
+    // Так стопка из нескольких брёвен, поставленных рядом, тоже считается одной конструкцией.
+    private PlaceableObject ColumnBase
+    {
+        get
+        {
+            PlaceableObject b = StackBelow;
+            return b != null ? b : this;
+        }
+    }
+
+    // Сколько объектов в этой же колонне стоит на том же основании с уровнем не выше нашего.
+    // Добавляется к сортировке, чтобы соседи в колонне не перекрывали друг друга случайно.
+    private int SiblingRank()
+    {
+        PlaceableObject baseObj = ColumnBase;
+        int rank = 0;
+
+        for (int i = 0; i < all.Count; i++)
+        {
+            PlaceableObject p = all[i];
+            if (p == null || p == this || !p.isActiveAndEnabled) continue;
+            if (p.ColumnBase != baseObj) continue;
+            if (p.StackLevel > StackLevel) continue;
+
+            if (p.StackLevel < StackLevel || p.transform.position.x < transform.position.x)
+                rank++;
+        }
+
+        return rank;
+    }
+
     // Y самого нижнего объекта колонны: вся колонна сортируется по нему,
     // а уровень стака добавляет смещение сверху. Без этого верхнее бревно
     // уходило ЗА нижнее, потому что Y-сортировка считает "ниже по экрану = ближе к камере".
     private float GetColumnBaseY()
     {
-        PlaceableObject p = this;
-        int guard = 0;
-        while (p.StackBelow != null && guard++ < 64)
-            p = p.StackBelow;
-        return p.transform.position.y;
+        return ColumnBase.transform.position.y;
     }
 
     public void RefreshSorting()
@@ -598,7 +765,8 @@ public class PlaceableObject : MonoBehaviour
         int step = stackSortingStep;
         int thicknessStep = Mathf.CeilToInt(GetFootprint().thickness * 100f);
         if (thicknessStep > step) step = thicknessStep;
-        int order = YSortManager.OrderForY(GetColumnBaseY()) + StackLevel * step;
+
+        int order = YSortManager.OrderForY(GetColumnBaseY()) + StackLevel * step + SiblingRank();
 
         for (int i = 0; i < allRenderers.Length; i++)
         {
@@ -620,19 +788,6 @@ public class PlaceableObject : MonoBehaviour
 
     void OnDrawGizmosSelected()
     {
-        if (variants != null)
-        {
-            for (int i = 0; i < variants.Length; i++)
-            {
-                Transform point = variants[i].topSnapPoint;
-                if (point == null) continue;
-
-                Gizmos.color = (Application.isPlaying && i == VariantIndex) ? Color.green : Color.yellow;
-                Gizmos.DrawSphere(point.position, 0.06f);
-            }
-        }
-
-        // Прижатый прямоугольник: видно, что реально считается "размером" объекта
         Shape[] shapes = allShapes;
         if (shapes == null)
         {
@@ -654,18 +809,34 @@ public class PlaceableObject : MonoBehaviour
         Vector2 a = f.axis * (f.length * 0.5f);
         Vector2 n = f.perp * (f.thickness * 0.5f);
 
+        // Голубая рамка — прижатый прямоугольник, который реально используется
         Gizmos.color = new Color(0.2f, 1f, 1f, 0.9f);
         Gizmos.DrawLine(f.center - a - n, f.center + a - n);
         Gizmos.DrawLine(f.center + a - n, f.center + a + n);
         Gizmos.DrawLine(f.center + a + n, f.center - a + n);
         Gizmos.DrawLine(f.center - a + n, f.center - a - n);
 
+        // Сиреневая черта — нормаль ("верх" объекта)
         Gizmos.color = Color.magenta;
         Gizmos.DrawLine(f.center, f.center + f.perp * (f.thickness * 0.5f + 0.25f));
 
+        // Зелёная точка — "верх", красная — "низ"
         Gizmos.color = Color.green;
         Gizmos.DrawSphere(f.center + f.perp * (f.thickness * 0.5f), 0.05f);
         Gizmos.color = Color.red;
         Gizmos.DrawSphere(f.center - f.perp * (f.thickness * 0.5f), 0.05f);
+
+        // Ручные точки примагничивания из префаба (если заданы)
+        if (variants != null)
+        {
+            for (int i = 0; i < variants.Length; i++)
+            {
+                Transform point = variants[i].topSnapPoint;
+                if (point == null) continue;
+
+                Gizmos.color = (Application.isPlaying && i == VariantIndex) ? Color.green : Color.yellow;
+                Gizmos.DrawSphere(point.position, 0.06f);
+            }
+        }
     }
 }

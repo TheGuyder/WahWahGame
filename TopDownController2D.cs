@@ -80,6 +80,9 @@ public class TopDownController2D : MonoBehaviour
     [SerializeField] private Animator animator;
     [Tooltip("Скорость сглаживания параметров Speed/MoveX/MoveY в аниматоре")]
     [SerializeField] private float animatorDampTime = 0.08f;
+    [Tooltip("Порог по Y, ниже которого персонаж считается идущим НАЗАД (вниз, лицом к камере). " +
+             "Аниматор: состояние GoBackwards.")]
+    [SerializeField] private float backwardsThreshold = 0.5f;
 
     // Имена/хэши параметров аниматора.
     // Ожидаемые параметры (создайте их в Animator Controller, если используете):
@@ -99,6 +102,7 @@ public class TopDownController2D : MonoBehaviour
     private static readonly int AnimLastMoveX = Animator.StringToHash("LastMoveX");
     private static readonly int AnimLastMoveY = Animator.StringToHash("LastMoveY");
     private static readonly int AnimIsMoving = Animator.StringToHash("IsMoving");
+    private static readonly int AnimGoBack = Animator.StringToHash("GoBack");
     private static readonly int AnimIsSprinting = Animator.StringToHash("IsSprinting");
     private static readonly int AnimIsGrounded = Animator.StringToHash("IsGrounded");
     private static readonly int AnimIsSliding = Animator.StringToHash("IsSliding");
@@ -342,6 +346,10 @@ public class TopDownController2D : MonoBehaviour
         animator.SetFloat(AnimLastMoveX, lastMoveDir.x);
         animator.SetFloat(AnimLastMoveY, lastMoveDir.y);
         // animator.SetBool(AnimIsMoving, isMoving);
+
+        // 1 — идём вниз (назад, лицом к камере), 0 — обычное движение.
+        // Переходы в состояние GoBackwards в Guyder.controller висят на этом параметре.
+        animator.SetFloat(AnimGoBack, (isMoving && moveInput.y < -backwardsThreshold) ? 1f : 0f);
         // animator.SetBool(AnimIsSprinting, IsSprinting);
         // animator.SetBool(AnimIsGrounded, isGrounded);
         // animator.SetBool(AnimIsSliding, isSliding);

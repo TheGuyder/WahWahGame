@@ -7,16 +7,15 @@ using UnityEngine;
 //   "призрак" placedPrefab. R / T переключают вариант (спрайт + коллайдер), E ставит объект.
 // - призрак примагничивается к верхней грани ("верх" бревна) или к боку уже стоящих объектов.
 //
-// Что исправлено по сравнению с прошлой версией:
-//   1) Примагничивание вплотную. Размеры считаются по ПРИЖАТОМУ прямоугольнику коллайдера,
-//      а низ верхнего объекта совмещается с верхом нижнего. Наклон спрайта и пустое место
-//      в текстуре больше ничего не сдвигают.
-//   2) Стак выше двух. К первому бревну нельзя поставить второе, если на нём уже кто-то
-//      стоит (иначе третье бревно "прилипало" бы к первому и строительство ломалось).
-//      Рядом с бревном призрак всегда сдвигается вдоль его длины (кладка в перевязку),
-//      поэтому сбоку от первого бревна можно ставить сколько угодно, без наложений.
-//   3) Отрисовка. Сам призрак рисуется поверх всего, а поставленный объект получает
-//      уровень стака и сортируется вместе с колонной (см. PlaceableObject).
+// Как выбирается, куда встанет призрак:
+//   * считается два варианта — "на верх ближайшего бревна" и "рядом с ближайшим бревном";
+//     выбирается тот, который ближе к тому месту, куда призрак встал бы без примагничивания.
+//     Поэтому "поставить сверху" и "поставить сбоку" больше не путаются.
+//   * верх: низ призрака совмещается с верхом нижнего бревна (с учётом Top Overlap).
+//   * рядом: если сосед того же направления и игрок стоит сбоку — ровный ряд по высоте
+//     (сдвиг только по экрану X); если игрок сверху/снизу — прижим по перпендикуляру;
+//     если игрок вдоль бревна — продолжение в торец.
+//   * занятые места пропускаются: можно ставить 1-2-3-4 в ряд.
 public class ItemHolder : MonoBehaviour
 {
     [Header("Ссылки")]
@@ -192,32 +191,39 @@ public class ItemHolder : MonoBehaviour
     {
         Vector2 playerPos = transform.position;
 
-        // Два прохода: сначала ищем, на что можно встать СВЕРХУ, и только если такого нет — РЯДОМ.
-        // Целимся в любое бревно поленницы — ставим на самый верх этой поленницы.
-        // Раньше выбирался просто ближайший объект, и если у нижнего бревна верх был занят,
-        // призрак примагничивался к его ТОРЦУ — бревно "прилипало" в стороне.
-        PlaceableObject bestTop = null;
-        float bestTopDist = float.MaxValue;
-
-        PlaceableObject bestSide = null;
-        float bestSideDist = float.MaxValue;
+        // Ищем ближайшее бревно, к которому можно примагнититься, отдельно для "сверху" и "рядом"
+        // Нижние объекты — только для "рядом", верхние (самый верх колонны) — для "сверху".
+        // Раньше для "сверху" тоже брался нижний объект, и наращивание колонны
+        // срывалось на соседа, который стоит рядом.
+        PlaceableObject bestTopTarget = null, bestSide = null;
+        float bestTopDist = float.MaxValue, bestSideDist = float.MaxValue;
+        int bestTopLevel = -1;
 
         foreach (PlaceableObject p in PlaceableObject.Active)
         {
             if (p == null || p == ghostPlaceable) continue;
-            // призраки и выключенные объекты не участвуют
-            if (!p.isActiveAndEnabled) continue;
+            if (!p.isActiveAndEnabled) continue;               // призраки и выключенные не участвуют
             if (!p.acceptsTopSnap && !p.acceptsSideSnap) continue;
 
             // Расстояние до следа объекта на земле, а не до коллайдера в его высоте:
             // так до верхних брёвен поленницы можно дотянуться, стоя на земле
             float dist = p.DistanceToFootprint(playerPos);
 
-            // Если на этом бревне уже что-то стоит — целимся на верх всей поленницы
-            if (p.acceptsTopSnap && dist <= p.topSnapDistance && dist < bestTopDist)
+            // Если на бревне уже что-то стоит — целимся на верх всей поленницы.
+            // Из нескольких подходящих берём более высокий уровень: стройка продолжается вверх.
+            if (p.acceptsTopSnap)
             {
-                bestTop = p.TopOfColumn;
-                bestTopDist = dist;
+                PlaceableObject top = p.TopOfColumn;
+                int level = top.StackLevel;
+                float topDist = top.DistanceToFootprint(playerPos);
+
+                if (topDist <= p.topSnapDistance &&
+                    (level > bestTopLevel || (level == bestTopLevel && topDist < bestTopDist)))
+                {
+                    bestTopTarget = top;
+                    bestTopDist = topDist;
+                    bestTopLevel = level;
+                }
             }
 
             if (p.acceptsSideSnap && dist <= p.sideSnapDistance && dist < bestSideDist)
@@ -227,40 +233,109 @@ public class ItemHolder : MonoBehaviour
             }
         }
 
-        if (bestTop != null)
+        if (bestTopTarget == null && bestSide == null) return;
+
+        // Считаем оба варианта и выбираем тот, который ближе к тому месту, куда призрак
+        // встал бы сам. Так "поставить сверху" и "поставить рядом" больше не путаются:
+        // если игрок смотрит на верх бревна — ставим на верх, если вбок — рядом.
+        Vector3 topPos = Vector3.zero, sidePos = Vector3.zero;
+        PlaceableObject sideTarget = null;
+
+        bool hasTop = bestTopTarget != null && ComputeTopPos(bestTopTarget, ref topPos);
+        bool hasSide = bestSide != null && ComputeSidePos(bestSide, basePos, ref sidePos, ref sideTarget);
+
+        if (hasTop && hasSide)
         {
-            SnapOnTop(bestTop, ref pos);
+            // Оба варианта возможны. Решает положение ИГРОКА:
+            //   * игрок стоит "в линию" с бревном (не вышел за его силуэт по экрану X)
+            //     -> ставим СВЕРХУ (частое действие: наращиваем поленницу);
+            //   * игрок явно сбоку (вышел за силуэт по X)
+            //     -> ставим РЯДОМ.
+            // Плюс страховка: если "рядом" оказалось бы за уже стоящими брёвнами
+            // (по sortingOrder), а игрок не явно сбоку — ставим сверху.
+            PlaceableObject.Footprint sf = sideTarget.GetFootprint();
+
+            float minX, maxX, minY, maxY;
+            PlaceableObject.ScreenBounds(sf, out minX, out maxX, out minY, out maxY);
+
+            float beyondX = Mathf.Max(0f, Mathf.Max(minX - playerPos.x, playerPos.x - maxX));
+            bool playerBeside = beyondX > 0.15f;
+
+            int topOrder = bestTopTarget.SortingOrderForLevel(bestTopTarget.StackLevel + 1);
+            PlaceableObject sideBelow = sideTarget.Below;
+            int sideOrder = sideTarget.SortingOrderForLevel(sideBelow != null ? sideBelow.StackLevel + 1 : 0);
+
+            bool sideBehind = sideOrder < topOrder;
+
+            if (playerBeside) hasTop = false;
+            else if (sideBehind) hasSide = false;
+            else hasTop = false;
+        }
+
+        if (hasTop)
+        {
+            pos = new Vector3(topPos.x, topPos.y, pos.z);
+            snapTarget = bestTopTarget;
+            snappedOnTop = true;
             return;
         }
 
-        if (bestSide != null)
-            SnapBeside(bestSide, basePos, ref pos);
+        if (hasSide)
+        {
+            pos = new Vector3(sidePos.x, sidePos.y, pos.z);
+            snapTarget = sideTarget;
+            snappedOnTop = false;
+        }
     }
 
     // Верх: НИЗ призрака ставим в ВЕРХ цели (с учётом "утопления" topOverlap)
-    private void SnapOnTop(PlaceableObject target, ref Vector3 pos)
+    private bool ComputeTopPos(PlaceableObject target, ref Vector3 pos)
     {
+        if (target == null || !target.acceptsTopSnap) return false;
+
         Vector3 top = target.GetTopPoint();
         Vector2 offset = ghostPlaceable != null ? ghostPlaceable.BottomOffset : Vector2.zero;
 
         float overlap = Mathf.Clamp01(target.topOverlap) * target.GetFootprint().thickness;
 
         pos = new Vector3(top.x - offset.x, top.y + overlap - offset.y, pos.z);
-        snapTarget = target;
-        snappedOnTop = true;
+        return true;
     }
 
-    // Рядом: центр прижатого прямоугольника смещаем на длину соседа вдоль его оси плюс
-    // пол-толщины (если бревно кладут поперёк) плюс зазор. Сторона выбирается по нормали
-    // соседа: Up/Down — поперёк (выше/ниже на экране), Left/Right — с торцов.
-    private void SnapBeside(PlaceableObject target, Vector3 basePos, ref Vector3 pos)
+    // Рядом с объектом. Правила:
+    //
+    //  * Игрок стоит СБОКУ (слева/справа) -> сосед того же направления встаёт РОВНО на той же
+    //    высоте, сдвиг только по экрану X. Раньше сдвиг считался по перпендикуляру к наклонному
+    //    бревну, поэтому бревно "уезжало" вверх по диагонали.
+    //  * Игрок стоит СВЕРХУ/СНИЗУ -> сосед прижимается по перпендикуляру к бревну
+    //    (для наклонного бревна это аккуратное продолжение по диагонали).
+    //  * В ТОРЕЦ — продолжение бревна, если игрок стоит вдоль него.
+    //  * Если место уже занято, берётся следующее свободное вдоль того же направления
+    //    (так можно ставить 1-2-3-4 подряд).
+    private bool ComputeSidePos(PlaceableObject target, Vector3 basePos, ref Vector3 pos, ref PlaceableObject sideTarget)
     {
         PlaceableObject.Footprint tf = target.GetFootprint();
         PlaceableObject.Footprint gf = ghostPlaceable != null ? ghostPlaceable.GetFootprint() : tf;
 
-        Vector2 ghAxis = Mathf.Abs(Vector2.Dot(gf.axis, tf.axis)) > 0.95f ? tf.axis : gf.axis;
-        // "Вверх" по экрану — так же, как у соседа (у призрака нормаль уже смотрит вверх)
+        bool same = ghostPlaceable != null && ghostPlaceable.SameDirectionAs(target, target.sameDirectionAngle);
+
         Vector2 reference = new Vector2(basePos.x, basePos.y);
+        Vector2 playerPos = transform.position;
+        Vector2 toPlayer = playerPos - tf.center;
+
+        // Игрок сбоку: вышел за силуэт бревна по экрану X сильнее, чем по Y
+        float minX, maxX, minY, maxY;
+        PlaceableObject.ScreenBounds(tf, out minX, out maxX, out minY, out maxY);
+        float beyondX = Mathf.Max(0f, Mathf.Max(minX - playerPos.x, playerPos.x - maxX));
+        float beyondY = Mathf.Max(0f, Mathf.Max(minY - playerPos.y, playerPos.y - maxY));
+        bool playerBeside = beyondX >= beyondY;
+
+        List<Vector2> occupied = new List<Vector2>();
+        foreach (PlaceableObject p in PlaceableObject.Active)
+        {
+            if (p == null || !p.isActiveAndEnabled) continue;
+            occupied.Add(p.GetFootprint().center);
+        }
 
         bool found = false;
         Vector2 bestCenter = Vector2.zero;
@@ -268,39 +343,127 @@ public class ItemHolder : MonoBehaviour
 
         var sides = target.sideSnapSides;
 
-        // Поперёк бревна (на экране выше / ниже)
-        Consider((sides & PlaceableObject.SnapSides.Up) != 0,
-                 tf.center + tf.perp * (tf.thickness * 0.5f + gf.thickness * 0.5f + target.sideGap)
-                             + ghAxis * (target.sideShift * tf.length),
-                 reference, ref found, ref bestCenter, ref bestSqr);
-
-        Consider((sides & PlaceableObject.SnapSides.Down) != 0,
-                 tf.center - tf.perp * (tf.thickness * 0.5f + gf.thickness * 0.5f + target.sideGap)
-                             - ghAxis * (target.sideShift * tf.length),
-                 reference, ref found, ref bestCenter, ref bestSqr);
-
-        // С торцов (левее / правее)
-        Consider((sides & PlaceableObject.SnapSides.Right) != 0,
+        // --- 1) продолжение в торец (только если игрок стоит вдоль бревна)
+        AddPoint(occupied, (sides & PlaceableObject.SnapSides.Right) != 0,
                  tf.center + tf.axis * (tf.length * 0.5f + gf.length * 0.5f + target.sideGap),
-                 reference, ref found, ref bestCenter, ref bestSqr);
+                 reference, tf.center, playerPos, 0.55f, ref found, ref bestCenter, ref bestSqr);
 
-        Consider((sides & PlaceableObject.SnapSides.Left) != 0,
+        AddPoint(occupied, (sides & PlaceableObject.SnapSides.Left) != 0,
                  tf.center - tf.axis * (tf.length * 0.5f + gf.length * 0.5f + target.sideGap),
-                 reference, ref found, ref bestCenter, ref bestSqr);
+                 reference, tf.center, playerPos, 0.55f, ref found, ref bestCenter, ref bestSqr);
 
-        if (!found) return;
+        // --- 2) ровный ряд по высоте (сосед того же направления, игрок сбоку)
+        bool rowMode = same && target.sameColumnMode == PlaceableObject.SideMode.SameHeight && playerBeside;
+
+        if (rowMode)
+        {
+            float overlap = Mathf.Clamp(target.sameColumnOverlap, 0f, 0.9f);
+            float wTarget = PlaceableObject.ScreenWidth(tf);
+            float wGhost = PlaceableObject.ScreenWidth(gf);
+
+            float dx = (wTarget + wGhost) * 0.5f - overlap * Mathf.Min(wTarget, wGhost) + target.sideGap;
+
+            AddPoint(occupied, (sides & PlaceableObject.SnapSides.Right) != 0,
+                     new Vector2(tf.center.x + dx, tf.center.y),
+                     reference, tf.center, playerPos, 0.2f, ref found, ref bestCenter, ref bestSqr);
+
+            AddPoint(occupied, (sides & PlaceableObject.SnapSides.Left) != 0,
+                     new Vector2(tf.center.x - dx, tf.center.y),
+                     reference, tf.center, playerPos, 0.2f, ref found, ref bestCenter, ref bestSqr);
+        }
+        else
+        {
+            // --- 3) прижимаем по перпендикуляру (и случай "сосед поперёк бревна")
+            float shift = same ? target.sideShiftSame : target.sideShiftCross;
+            float along = shift > 0f ? Mathf.Min(tf.length, gf.length) * shift : 0f;
+
+            Vector2 sideVec = tf.perp * (tf.thickness * 0.5f + gf.thickness * 0.5f + target.sideGap);
+
+            AddPoint(occupied, (sides & PlaceableObject.SnapSides.Up) != 0,
+                     tf.center + sideVec + tf.axis * along,
+                     reference, tf.center, playerPos, 0.2f, ref found, ref bestCenter, ref bestSqr);
+
+            AddPoint(occupied, (sides & PlaceableObject.SnapSides.Down) != 0,
+                     tf.center - sideVec + tf.axis * along,
+                     reference, tf.center, playerPos, 0.2f, ref found, ref bestCenter, ref bestSqr);
+        }
+
+        // --- 4) ничего не подошло — просто ближайшая свободная сторона
+        if (!found)
+        {
+            Vector2 sideVec = tf.perp * (tf.thickness * 0.5f + gf.thickness * 0.5f + target.sideGap);
+
+            AddPoint(occupied, (sides & PlaceableObject.SnapSides.Up) != 0,
+                     tf.center + sideVec, reference, tf.center, playerPos, -1f, ref found, ref bestCenter, ref bestSqr);
+
+            AddPoint(occupied, (sides & PlaceableObject.SnapSides.Down) != 0,
+                     tf.center - sideVec, reference, tf.center, playerPos, -1f, ref found, ref bestCenter, ref bestSqr);
+        }
+
+        if (!found) return false;
 
         Vector2 pivotOffset = gf.center - (Vector2)ghostObject.transform.position;
         Vector2 pivotPos = bestCenter - pivotOffset;
         pos = new Vector3(pivotPos.x, pivotPos.y, pos.z);
-        snapTarget = target;
-        snappedOnTop = false;
+        sideTarget = target;
+        return true;
     }
 
-    private static void Consider(bool allowed, Vector2 candidateCenter, Vector2 reference,
+    // Ставит точку на рассмотрение. Если она уже занята другим объектом, идём дальше
+    // вдоль того же направления (как в настоящей поленнице: 1-2-3-4 в ряд).
+    private static void AddPoint(List<Vector2> occupied, bool allowed, Vector2 center, Vector2 reference,
+                                 Vector2 objectCenter, Vector2 directionFrom, float minDot,
                                  ref bool found, ref Vector2 bestCenter, ref float bestSqr)
     {
         if (!allowed) return;
+
+        Vector2 step = center - objectCenter;
+        if (step.sqrMagnitude < 1e-6f) return;
+
+        const int maxSteps = 8;
+        for (int i = 0; i < maxSteps; i++)
+        {
+            Vector2 p = center + step * i;
+
+            if (!IsOccupied(occupied, p))
+            {
+                Consider(true, p, reference, objectCenter, directionFrom, minDot, ref found, ref bestCenter, ref bestSqr);
+                return;
+            }
+        }
+    }
+
+    private static bool IsOccupied(List<Vector2> occupied, Vector2 p)
+    {
+        if (occupied == null) return false;
+
+        const float minDist = 0.25f;
+        for (int i = 0; i < occupied.Count; i++)
+            if ((occupied[i] - p).sqrMagnitude < minDist * minDist) return true;
+
+        return false;
+    }
+
+    // Выбирает ближайшую к призраку точку из разрешённых сторон.
+    // minDot — минимальное совпадение направления: точка учитывается только если игрок стоит
+    // примерно с этой стороны объекта (чтобы "вбок" не превращалось в "сверху" и наоборот).
+    private static void Consider(bool allowed, Vector2 candidateCenter, Vector2 reference, Vector2 objectCenter,
+                                 Vector2 directionFrom, float minDot,
+                                 ref bool found, ref Vector2 bestCenter, ref float bestSqr)
+    {
+        if (!allowed) return;
+
+        if (minDot > -1f)
+        {
+            Vector2 dir = candidateCenter - objectCenter;
+            Vector2 toRef = directionFrom - objectCenter;
+
+            if (dir.sqrMagnitude > 1e-6f && toRef.sqrMagnitude > 1e-6f)
+            {
+                float dot = Vector2.Dot(dir.normalized, toRef.normalized);
+                if (dot < minDot) return;
+            }
+        }
 
         float sqr = (candidateCenter - reference).sqrMagnitude;
         if (!found || sqr < bestSqr)

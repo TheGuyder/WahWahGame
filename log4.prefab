@@ -276,13 +276,18 @@ MonoBehaviour:
     bottomSnapPoint: {fileID: 0}
   snapsToOtherObjects: 1
   acceptsTopSnap: 1
-  topSnapDistance: 1.2
+  topSnapDistance: 1.6
   topOverlap: 0.5
   acceptsSideSnap: 1
   sideSnapDistance: 2.5
   sideSnapSides: -1
   sideGap: 0.02
-  sideShift: 0.5
+  sameDirectionAngle: 25
+  sameColumnMode: 0
+  sameColumnOverlap: 0.15
+  sideShiftSame: 0
+  sideShiftCross: 0.5
+  sideOverhang: 0
   stackSortingStep: 100
 --- !u!1 &5419016691203279428
 GameObject:
