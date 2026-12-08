@@ -644,7 +644,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
   shadowMode: 0
   customShadowSprite: {fileID: 0}
-  useControllerSettings: 1
+  overrideControllerSettings: 0
+  baseOffset: {x: 0, y: 0}
+  lengthMultiplier: 1
   flatColorMaterial: {fileID: 0}
   customSpriteMaterial: {fileID: 0}
   shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
@@ -864,7 +866,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
   shadowMode: 0
   customShadowSprite: {fileID: 0}
-  useControllerSettings: 1
+  overrideControllerSettings: 0
+  baseOffset: {x: 0, y: 0}
+  lengthMultiplier: 1
   flatColorMaterial: {fileID: 0}
   customSpriteMaterial: {fileID: 0}
   shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
@@ -1295,7 +1299,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
   shadowMode: 0
   customShadowSprite: {fileID: 0}
-  useControllerSettings: 1
+  overrideControllerSettings: 0
+  baseOffset: {x: 0, y: 0}
+  lengthMultiplier: 1
   flatColorMaterial: {fileID: 0}
   customSpriteMaterial: {fileID: 0}
   shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
@@ -1430,7 +1436,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
   shadowMode: 0
   customShadowSprite: {fileID: 0}
-  useControllerSettings: 1
+  overrideControllerSettings: 0
+  baseOffset: {x: 0, y: 0}
+  lengthMultiplier: 1
   flatColorMaterial: {fileID: 0}
   customSpriteMaterial: {fileID: 0}
   shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
@@ -1678,7 +1686,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
   shadowMode: 0
   customShadowSprite: {fileID: 0}
-  useControllerSettings: 1
+  overrideControllerSettings: 0
+  baseOffset: {x: 0, y: 0}
+  lengthMultiplier: 1
   flatColorMaterial: {fileID: 0}
   customSpriteMaterial: {fileID: 0}
   shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
@@ -1813,7 +1823,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
   shadowMode: 0
   customShadowSprite: {fileID: 0}
-  useControllerSettings: 1
+  overrideControllerSettings: 0
+  baseOffset: {x: 0, y: 0}
+  lengthMultiplier: 1
   flatColorMaterial: {fileID: 0}
   customSpriteMaterial: {fileID: 0}
   shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
@@ -2089,7 +2101,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
   shadowMode: 0
   customShadowSprite: {fileID: 0}
-  useControllerSettings: 1
+  overrideControllerSettings: 0
+  baseOffset: {x: 0, y: 0}
+  lengthMultiplier: 1
   flatColorMaterial: {fileID: 0}
   customSpriteMaterial: {fileID: 0}
   shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
@@ -2121,7 +2135,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
   shadowMode: 0
   customShadowSprite: {fileID: 0}
-  useControllerSettings: 1
+  overrideControllerSettings: 0
+  baseOffset: {x: 0, y: 0}
+  lengthMultiplier: 1
   flatColorMaterial: {fileID: 0}
   customSpriteMaterial: {fileID: 0}
   shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
@@ -2153,7 +2169,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
   shadowMode: 0
   customShadowSprite: {fileID: 0}
-  useControllerSettings: 1
+  overrideControllerSettings: 0
+  baseOffset: {x: 0, y: 0}
+  lengthMultiplier: 1
   flatColorMaterial: {fileID: 0}
   customSpriteMaterial: {fileID: 0}
   shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
@@ -2259,7 +2277,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
   shadowMode: 0
   customShadowSprite: {fileID: 0}
-  useControllerSettings: 1
+  overrideControllerSettings: 0
+  baseOffset: {x: 0, y: 0}
+  lengthMultiplier: 1
   flatColorMaterial: {fileID: 0}
   customSpriteMaterial: {fileID: 0}
   shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
@@ -2351,7 +2371,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
   shadowMode: 0
   customShadowSprite: {fileID: 0}
-  useControllerSettings: 1
+  overrideControllerSettings: 0
+  baseOffset: {x: 0, y: 0}
+  lengthMultiplier: 1
   flatColorMaterial: {fileID: 0}
   customSpriteMaterial: {fileID: 0}
   shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
@@ -2526,7 +2548,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
   shadowMode: 0
   customShadowSprite: {fileID: 0}
-  useControllerSettings: 1
+  overrideControllerSettings: 0
+  baseOffset: {x: 0, y: 0}
+  lengthMultiplier: 1
   flatColorMaterial: {fileID: 0}
   customSpriteMaterial: {fileID: 0}
   shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
@@ -2738,7 +2762,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
   shadowMode: 0
   customShadowSprite: {fileID: 0}
-  useControllerSettings: 1
+  overrideControllerSettings: 0
+  baseOffset: {x: 0, y: 0}
+  lengthMultiplier: 1
   flatColorMaterial: {fileID: 0}
   customSpriteMaterial: {fileID: 0}
   shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
@@ -2919,7 +2945,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
   shadowMode: 0
   customShadowSprite: {fileID: 0}
-  useControllerSettings: 1
+  overrideControllerSettings: 0
+  baseOffset: {x: 0, y: 0}
+  lengthMultiplier: 1
   flatColorMaterial: {fileID: 0}
   customSpriteMaterial: {fileID: 0}
   shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
@@ -2951,7 +2979,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
   shadowMode: 0
   customShadowSprite: {fileID: 0}
-  useControllerSettings: 1
+  overrideControllerSettings: 0
+  baseOffset: {x: 0, y: 0}
+  lengthMultiplier: 1
   flatColorMaterial: {fileID: 0}
   customSpriteMaterial: {fileID: 0}
   shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
@@ -3075,7 +3105,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
   shadowMode: 0
   customShadowSprite: {fileID: 0}
-  useControllerSettings: 1
+  overrideControllerSettings: 0
+  baseOffset: {x: 0, y: 0}
+  lengthMultiplier: 1
   flatColorMaterial: {fileID: 0}
   customSpriteMaterial: {fileID: 0}
   shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
@@ -3187,7 +3219,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
   shadowMode: 0
   customShadowSprite: {fileID: 0}
-  useControllerSettings: 1
+  overrideControllerSettings: 0
+  baseOffset: {x: 0, y: 0}
+  lengthMultiplier: 1
   flatColorMaterial: {fileID: 0}
   customSpriteMaterial: {fileID: 0}
   shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
@@ -3319,7 +3353,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
   shadowMode: 0
   customShadowSprite: {fileID: 0}
-  useControllerSettings: 1
+  overrideControllerSettings: 0
+  baseOffset: {x: 0, y: 0}
+  lengthMultiplier: 1
   flatColorMaterial: {fileID: 0}
   customSpriteMaterial: {fileID: 0}
   shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
@@ -3391,11 +3427,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DayNightShadowController
   currentHour: 0
+  advanceTime: 1
   sunriseHour: 5
   sunsetHour: 19
   fullNightStartHour: 21
   fullNightEndHour: 4
-  secondsPerGameDay: 50
+  secondsPerGameDay: 100
   lightingColor:
     serializedVersion: 2
     key0: {r: 0.3, g: 0.38, b: 0.72, a: 1}
@@ -3645,8 +3682,9 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  nightAmbientLightMultiplier: 0.42
   nightOverlayColor: {r: 0.008, g: 0.015, b: 0.06, a: 1}
-  maximumNightOpacity: 0.9
+  maximumNightOpacity: 0.147
   globalLight: {fileID: 619394801}
   addShadowsToAllSprites: 1
   ignoreShadowLayers:
@@ -3655,23 +3693,35 @@ MonoBehaviour:
   minCasterSortingOrder: -500
   maxCasterWorldSize: 18
   shadowScanInterval: 1
-  flattenShadowsOnGround: 1
   groundShadowSortingOrder: -950
   shadowSortingLayer: 
-  shadowOrderOffset: -1
-  dayShadowColor: {r: 0.04, g: 0.07, b: 0.12, a: 1}
-  dayShadowOpacity: 0.42
-  nightShadowColor: {r: 0.01, g: 0.02, b: 0.07, a: 1}
-  nightShadowOpacity: 0.12
+  shadowMapResolutionScale: 1
+  offscreenShadowMargin: 5
+  sunriseAzimuth: 98
+  noonAzimuth: 180
+  sunsetAzimuth: 262
+  topDownPerspectiveY: 0.68
   noonShadowLength: 0.28
   horizonShadowLength: 2.8
   noonShadowWidth: 0.85
   horizonShadowWidth: 1
   shadowLengthCurve: 1.1
   shadowOffsetPerLength: 0
+  noonMinBlur: 4
+  horizonMaxBlur: 2
+  nightMoonBlur: 9
+  blurIterations: 2
+  dayShadowColor: {r: 0.04, g: 0.07, b: 0.12, a: 1}
+  dayShadowOpacity: 0.42
+  twilightShadowColor: {r: 0.04, g: 0.06, b: 0.16, a: 1}
+  nightShadowColor: {r: 0.01, g: 0.02, b: 0.07, a: 1}
+  nightShadowOpacity: 0.12
   twilightHours: 1.5
+  shadowMapShader: {fileID: 0}
+  shadowCompositeShader: {fileID: 0}
   shadowMaterial: {fileID: 0}
   nightOverlayTemplate: {fileID: 0}
+  shadowOrderOffset: -1
 --- !u!1 &1780393503
 GameObject:
   m_ObjectHideFlags: 0
@@ -3779,7 +3829,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
   shadowMode: 0
   customShadowSprite: {fileID: 0}
-  useControllerSettings: 1
+  overrideControllerSettings: 0
+  baseOffset: {x: 0, y: 0}
+  lengthMultiplier: 1
   flatColorMaterial: {fileID: 0}
   customSpriteMaterial: {fileID: 0}
   shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
@@ -4000,7 +4052,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
   shadowMode: 0
   customShadowSprite: {fileID: 0}
-  useControllerSettings: 1
+  overrideControllerSettings: 0
+  baseOffset: {x: 0, y: 0}
+  lengthMultiplier: 1
   flatColorMaterial: {fileID: 0}
   customSpriteMaterial: {fileID: 0}
   shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
@@ -4279,7 +4333,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DayNightShadow
   shadowMode: 0
   customShadowSprite: {fileID: 0}
-  useControllerSettings: 1
+  overrideControllerSettings: 0
+  baseOffset: {x: 0, y: 0}
+  lengthMultiplier: 1
   flatColorMaterial: {fileID: 0}
   customSpriteMaterial: {fileID: 0}
   shadowColor: {r: 0.06, g: 0.08, b: 0.12, a: 1}
