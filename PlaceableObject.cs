@@ -54,6 +54,12 @@ public class PlaceableObject : MonoBehaviour
         public Transform bottomSnapPoint;
     }
 
+    [Header("Магнит (общая ручка)")]
+    [Range(0.2f, 3f)]
+    [Tooltip("Насколько далеко бревно 'чувствует' соседей: расстояние примагничивания умножается на это число. " +
+             "1 — как задано выше, 0.5 — магнитит только вплотную, 2 — цепляет за версту")]
+    public float snapRangeScale = 1f;
+
     [Header("Повороты (переключение вариантов)")]
     [Tooltip("Один вариант на каждое положение (например 2: вертикальное и горизонтальное бревно). " +
              "Если пусто или 1 — поворачивать нечем")]
@@ -65,8 +71,15 @@ public class PlaceableObject : MonoBehaviour
 
     [Header("Можно ставить другие объекты СВЕРХУ")]
     public bool acceptsTopSnap = false;
-    [Tooltip("Если игрок ближе этого расстояния до следа объекта на земле — к его верху можно примагнититься")]
-    public float topSnapDistance = 1.6f;
+    [Tooltip("Если игрок ближе этого расстояния до следа объекта на земле — к его верху можно примагнититься. " +
+             "Больше = проще зацепиться за верх, меньше = надо подойти вплотную")]
+    public float topSnapDistance = 3f;
+    [Tooltip("Зазор между верхним и нижним бревном по вертикали. 0 = впритык, " +
+             "минус = верхнее чуть утоплено, плюс = верхнее висит чуть выше. " +
+             "Главная ручка, если бревно 'цепляется по диагонали'")]
+    public float topVerticalGap = 0f;
+    [Tooltip("Сдвиг верхнего бревна вбок относительно нижнего. 0 = ровно по центру низа")]
+    public Vector2 topSideOffset = Vector2.zero;
     [Range(0f, 0.95f)]
     [Tooltip("Насколько верхний объект \"утапливается\" в нижний. 0 — ровно впритык (края соприкасаются), " +
              "0.5 — верхний входит в нижний на пол-толщины (так брёвна лежат в поленнице)")]
@@ -204,6 +217,7 @@ public class PlaceableObject : MonoBehaviour
     private int lastSortLevel = -1;
 
     private Footprint cachedFootprint;
+    private int footprintCachedVariant = -1;
     private bool footprintCached;
     private Vector3 footprintCachedAt;
 
@@ -244,6 +258,27 @@ public class PlaceableObject : MonoBehaviour
         SetVariant(0);
     }
 
+    // ------------------------------------------------------------------ проверка настроек
+
+    // Показывает в консоли Unity, какие настройки магнита реально действуют.
+    // Вызывается из инспектора (шестерёнка -> Show Snap Settings) и из ItemHolder.ShowCurrentSnapSettings().
+    public void LogSnapSettings()
+    {
+        Footprint f = GetFootprint();
+
+        Debug.Log($"[Магнит] {name}\n" +
+                  $"  вариант: {VariantIndex}, угол рисунка {VariantAngle:0.#}°, направление {SpriteDirection}\n" +
+                  $"  геометрия (активный вид): длина {f.length:0.###}, толщина {f.thickness:0.###}, " +
+                  $"половина ширины по экрану {ScreenWidth(f) * 0.5f:0.###}\n" +
+                  $"  ДАЛЬНОСТЬ: Top Snap Distance {topSnapDistance:0.##} x Snap Range Scale {snapRangeScale:0.##} " +
+                  $"= {TopSnapRange:0.##};  Side Snap Distance {sideSnapDistance:0.##} x {snapRangeScale:0.##} = {SideSnapRange:0.##}\n" +
+                  $"  ВЕРХ: Top Overlap {topOverlap:0.##} (подсадка {topOverlap * f.thickness:0.###}), " +
+                  $"Top Vertical Gap {topVerticalGap:0.###}, Top Side Offset {topSideOffset}\n" +
+                  $"  РЯДОМ: Side Gap {sideGap:0.###}, Same Column Overlap {sameColumnOverlap:0.##}, " +
+                  $"Side Shift (Same) {sideShiftSame:0.##}, Side Shift (Cross) {sideShiftCross:0.##}\n" +
+                  $"  выбор верх/рядом: Side Select Margin в ItemHolder (по умолчанию 0.15)");
+    }
+
     private void CacheRenderers()
     {
         allRenderers = GetComponentsInChildren<SpriteRenderer>(true);
@@ -282,11 +317,19 @@ public class PlaceableObject : MonoBehaviour
 
     private static Shape[] BuildShapes(Collider2D[] colliders)
     {
-        Shape[] shapes = new Shape[colliders.Length];
+        List<Shape> shapes = new List<Shape>();
 
         for (int i = 0; i < colliders.Length; i++)
         {
             Collider2D col = colliders[i];
+            if (col == null) continue;
+
+            // ВАЖНО: у log4 в префабе два вида — вертикальный (var1) и горизонтальный (var2),
+            // и они лежат друг на друге в одной точке. Если считать по коллайдерам ВЫКЛЮЧЕННОГО
+            // вида, далеко идущее горизонтальное бревно 'приклеивает' к себе невидимую геометрию.
+            // Поэтому в расчёт идут только включённые коллайдеры активного вида.
+            if (!col.enabled || !col.gameObject.activeInHierarchy) continue;
+
             Vector2 o = col.offset;
             Shape shape = new Shape { transform = col.transform };
 
@@ -329,10 +372,10 @@ public class PlaceableObject : MonoBehaviour
                 shape.fallback = col;
             }
 
-            shapes[i] = shape;
+            shapes.Add(shape);
         }
 
-        return shapes;
+        return shapes.ToArray();
     }
 
     private static Vector2[] RectPoints(Vector2 offset, Vector2 half)
@@ -363,6 +406,7 @@ public class PlaceableObject : MonoBehaviour
 
         VariantIndex = index;
         footprintCached = false;
+        footprintCachedVariant = -1;
         variantAngleCached = false;
     }
 
@@ -408,9 +452,12 @@ public class PlaceableObject : MonoBehaviour
     {
         // Кеш сбрасывается, если объект сдвинулся: иначе у движущегося призрака
         // геометрия осталась бы от прошлого кадра и примагничивание "уезжало"
-        if (!footprintCached || footprintCachedAt != transform.position)
+        // Кеш зависит ещё и от варианта: у префаба log4 два вида (вертикальный и горизонтальный),
+        // и при повороте геометрия меняется на противоположную (длина <-> толщина)
+        if (!footprintCached || footprintCachedAt != transform.position || footprintCachedVariant != VariantIndex)
         {
             cachedFootprint = ComputeFootprint(GetActiveShapes());
+            footprintCachedVariant = VariantIndex;
             footprintCached = true;
             footprintCachedAt = transform.position;
         }
@@ -680,18 +727,28 @@ public class PlaceableObject : MonoBehaviour
     // Расстояние от точки до "следа" объекта на земле (прижатый прямоугольник).
     // Считается БЕЗ учёта высоты стака: иначе до верхних брёвен поленницы было бы
     // не дотянуться, и выше двух-трёх брёвен строить бы не получилось.
+    // --- дальность магнита (одна ручка Snap Range Scale умножает оба расстояния) ---
+    public float TopSnapRange => Mathf.Max(0f, topSnapDistance * snapRangeScale);
+    public float SideSnapRange => Mathf.Max(0f, sideSnapDistance * snapRangeScale);
+
+    // "След" объекта на земле: центр прижатого прямоугольника.
+    // По этой точке считается, дотягивается ли игрок до объекта — так до верха поленницы
+    // можно дотянуться, стоя на земле.
+    public Vector2 SnapPoint => GetFootprint().center;
+
     public float DistanceToFootprint(Vector2 point)
     {
         Footprint f = GetFootprint();
         Vector2 d = point - f.center;
 
-        float along = Mathf.Abs(Vector2.Dot(d, f.axis)) - f.length * 0.5f;
-        float across = Mathf.Abs(Vector2.Dot(d, f.perp)) - f.thickness * 0.5f;
+        // Дальность считается ОТ ЦЕНТРА бревна, а не от края коллайдера:
+        // так цифра в инспекторе ("Top/Side Snap Distance") означает понятное —
+        // насколько близко надо подойти к самому бревну, и не зависит от формы коллайдера.
+        float along = Mathf.Abs(Vector2.Dot(d, f.axis));
+        float across = Mathf.Abs(Vector2.Dot(d, f.perp));
 
-        if (along < 0f) along = 0f;
-        if (across < 0f) across = 0f;
-
-        return Mathf.Sqrt(along * along + across * across);
+        // Половина длины по оси не учитывается: важно, насколько игрок отошёл ПОПЕРЁК бревна
+        return Mathf.Sqrt(across * across + Mathf.Max(0f, along - f.length * 0.5f) * Mathf.Max(0f, along - f.length * 0.5f));
     }
 
     // Смещение центра прижатого прямоугольника от pivot объекта (мировые координаты)

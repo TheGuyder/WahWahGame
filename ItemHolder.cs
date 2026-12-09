@@ -26,12 +26,25 @@ public class ItemHolder : MonoBehaviour
     public Transform placementPoint;
 
     [Header("Установка")]
+    [Tooltip("Префаб бревна (log4) — из него берутся настройки магнита: " +
+             "Top/Side Snap Distance, Snap Range Scale, Top Vertical Gap, Side Select Margin. " +
+             "Так всё крутится в одном месте — на самом префабе. Можно оставить пустым: " +
+             "тогда работают значения из полей ниже")]
+    public PlaceableObject snapSettings;
+    [Tooltip("Использовать настройки магнита из префаба Snap Settings (иначе — значения полей ниже)")]
+    public bool useSnapSettingsFromPrefab = true;
+
     public float placementDistance = 1.5f;
     public KeyCode placeKey = KeyCode.E;
     [Tooltip("Следующий вариант (поворот)")]
     public KeyCode rotateRightKey = KeyCode.R;
     [Tooltip("Предыдущий вариант (поворот)")]
     public KeyCode rotateLeftKey = KeyCode.T;
+
+    [Header("Куда ставить: сверху или рядом")]
+    [Tooltip("Насколько игрок должен выйти за силуэт бревна по экрану, чтобы бревно ставилось РЯДОМ. " +
+             "Больше = чаще ставится сверху, меньше = легче поставить рядом")]
+    public float sideSelectMargin = 0.15f;
 
     [Header("Призрак")]
     public Color validColor = new Color(0.2f, 1f, 0.2f, 0.5f);
@@ -44,6 +57,13 @@ public class ItemHolder : MonoBehaviour
              "поэтому кажется, что он не 'проваливается под нижние по слоям'")]
     public int ghostSortingOrder = 20000;
 
+    // Настройки магнита: либо с префаба (обычно дефолтный объект-настройка), либо с самого призрака
+    private PlaceableObject SnapConfig()
+    {
+        if (useSnapSettingsFromPrefab && snapSettings != null) return snapSettings;
+        return ghostPlaceable;
+    }
+
     private ItemData currentItem;
     private GameObject ghostObject;
     private PlaceableObject ghostPlaceable;
@@ -55,6 +75,9 @@ public class ItemHolder : MonoBehaviour
     // К какому объекту сейчас примагничен призрак и сверху ли
     private PlaceableObject snapTarget;
     private bool snappedOnTop;
+
+    // Настройки магнита, действующие в этом кадре (из префаба Snap Settings или с призрака)
+    private PlaceableObject snapCfg;
 
     // Цель (HitTarget с правилом установки), которая сейчас подсвечена зелёным
     private HitTarget placeTarget;
@@ -187,14 +210,33 @@ public class ItemHolder : MonoBehaviour
     // Ищет ближайший объект, к которому можно примагнититься, и считает расстояние
     // от ИГРОКА до его коллайдера: вплотную — призрак встаёт на верх объекта,
     // чуть дальше — рядом с ним (сбоку, вдоль его длины).
+    // Проверка настроек прямо в игре: ПКМ по компоненту ItemHolder в инспекторе
+    // (шестерёнка -> Show Current Snap Settings) или из своего кода.
+    [ContextMenu("Show Current Snap Settings")]
+    public void ShowCurrentSnapSettings()
+    {
+        PlaceableObject cfg = SnapConfig();
+        if (cfg == null)
+        {
+            Debug.Log("[Магнит] нет ни Snap Settings в ItemHolder, ни призрака — значения берутся из самого бревна");
+            return;
+        }
+        cfg.LogSnapSettings();
+    }
+
     private void TrySnap(Vector3 basePos, ref Vector3 pos)
     {
         Vector2 playerPos = transform.position;
+        snapCfg = SnapConfig();
 
         // Ищем ближайшее бревно, к которому можно примагнититься, отдельно для "сверху" и "рядом"
         // Нижние объекты — только для "рядом", верхние (самый верх колонны) — для "сверху".
         // Раньше для "сверху" тоже брался нижний объект, и наращивание колонны
         // срывалось на соседа, который стоит рядом.
+        // Дальность магнита: одна ручка Snap Range Scale + Top/Side Snap Distance
+        float topRange = snapCfg != null ? snapCfg.TopSnapRange : 2f;
+        float sideRange = snapCfg != null ? snapCfg.SideSnapRange : 2f;
+
         PlaceableObject bestTopTarget = null, bestSide = null;
         float bestTopDist = float.MaxValue, bestSideDist = float.MaxValue;
         int bestTopLevel = -1;
@@ -205,8 +247,9 @@ public class ItemHolder : MonoBehaviour
             if (!p.isActiveAndEnabled) continue;               // призраки и выключенные не участвуют
             if (!p.acceptsTopSnap && !p.acceptsSideSnap) continue;
 
-            // Расстояние до следа объекта на земле, а не до коллайдера в его высоте:
-            // так до верхних брёвен поленницы можно дотянуться, стоя на земле
+            // Близость считается до "следа" объекта на земле (центр прижатого прямоугольника),
+            // а не до коллайдера в его высоте: так до верха поленницы можно дотянуться, стоя на земле.
+            // Дальность задаётся в инспекторе: Top/Side Snap Distance * Snap Range Scale.
             float dist = p.DistanceToFootprint(playerPos);
 
             // Если на бревне уже что-то стоит — целимся на верх всей поленницы.
@@ -217,7 +260,7 @@ public class ItemHolder : MonoBehaviour
                 int level = top.StackLevel;
                 float topDist = top.DistanceToFootprint(playerPos);
 
-                if (topDist <= p.topSnapDistance &&
+                if (topDist <= topRange &&
                     (level > bestTopLevel || (level == bestTopLevel && topDist < bestTopDist)))
                 {
                     bestTopTarget = top;
@@ -226,7 +269,7 @@ public class ItemHolder : MonoBehaviour
                 }
             }
 
-            if (p.acceptsSideSnap && dist <= p.sideSnapDistance && dist < bestSideDist)
+            if (p.acceptsSideSnap && dist <= sideRange && dist < bestSideDist)
             {
                 bestSide = p;
                 bestSideDist = dist;
@@ -244,32 +287,31 @@ public class ItemHolder : MonoBehaviour
         bool hasTop = bestTopTarget != null && ComputeTopPos(bestTopTarget, ref topPos);
         bool hasSide = bestSide != null && ComputeSidePos(bestSide, basePos, ref sidePos, ref sideTarget);
 
+        // "Рядом" — всегда от БЛИЖАЙШЕГО к игроку бревна. Иначе при длинном ряде сосед
+        // считался от центра колонны и бревно улетало далеко в сторону.
+        if (hasSide) hasSide = RetargetSideToNearest(bestSide, ref sidePos, ref sideTarget);
+
         if (hasTop && hasSide)
         {
-            // Оба варианта возможны. Решает положение ИГРОКА:
-            //   * игрок стоит "в линию" с бревном (не вышел за его силуэт по экрану X)
-            //     -> ставим СВЕРХУ (частое действие: наращиваем поленницу);
-            //   * игрок явно сбоку (вышел за силуэт по X)
-            //     -> ставим РЯДОМ.
-            // Плюс страховка: если "рядом" оказалось бы за уже стоящими брёвнами
-            // (по sortingOrder), а игрок не явно сбоку — ставим сверху.
+            // Оба варианта возможны. Правило простое и предсказуемое:
+            //   * игрок стоит НАД/ПОД бревном или в линию с ним -> ставим СВЕРХУ
+            //     (это основное действие, и бревно встаёт ровно на нижнее, без диагонали);
+            //   * игрок ЯВНО СБОКУ (вышел за силуэт бревна по экрану X больше чем на Side Select Margin)
+            //     и при этом новое бревно не окажется нарисованным ЗА существующими -> ставим РЯДОМ.
             PlaceableObject.Footprint sf = sideTarget.GetFootprint();
 
             float minX, maxX, minY, maxY;
             PlaceableObject.ScreenBounds(sf, out minX, out maxX, out minY, out maxY);
 
             float beyondX = Mathf.Max(0f, Mathf.Max(minX - playerPos.x, playerPos.x - maxX));
-            bool playerBeside = beyondX > 0.15f;
+            bool playerBeside = beyondX > sideSelectMargin;
 
             int topOrder = bestTopTarget.SortingOrderForLevel(bestTopTarget.StackLevel + 1);
             PlaceableObject sideBelow = sideTarget.Below;
             int sideOrder = sideTarget.SortingOrderForLevel(sideBelow != null ? sideBelow.StackLevel + 1 : 0);
 
-            bool sideBehind = sideOrder < topOrder;
-
-            if (playerBeside) hasTop = false;
-            else if (sideBehind) hasSide = false;
-            else hasTop = false;
+            if (playerBeside && sideOrder >= topOrder) hasTop = false;   // ставим рядом
+            else hasSide = false;                                        // ставим сверху
         }
 
         if (hasTop)
@@ -288,7 +330,10 @@ public class ItemHolder : MonoBehaviour
         }
     }
 
-    // Верх: НИЗ призрака ставим в ВЕРХ цели (с учётом "утопления" topOverlap)
+    // Верх: низ призрака ставим РОВНО на верх нижнего бревна.
+    //   X — центр низа нижнего (никакого сдвига по диагонали),
+    //   Y — верх нижнего + Top Overlap + Top Vertical Gap.
+    // Отдельная точка задаётся: Top Vertical Gap (вверх/вниз), Top Side Offset (X).
     private bool ComputeTopPos(PlaceableObject target, ref Vector3 pos)
     {
         if (target == null || !target.acceptsTopSnap) return false;
@@ -296,9 +341,55 @@ public class ItemHolder : MonoBehaviour
         Vector3 top = target.GetTopPoint();
         Vector2 offset = ghostPlaceable != null ? ghostPlaceable.BottomOffset : Vector2.zero;
 
-        float overlap = Mathf.Clamp01(target.topOverlap) * target.GetFootprint().thickness;
+        // Толщина берётся у НИЖНЕГО бревна и только из активного вида — иначе
+        // горизонтальный вид из префаба добавлял лишнюю высоту
+        float thickness = target.GetFootprint().thickness;
+        float overlap = Mathf.Clamp01(target.topOverlap) * thickness;
 
-        pos = new Vector3(top.x - offset.x, top.y + overlap - offset.y, pos.z);
+        PlaceableObject cfg = snapCfg != null ? snapCfg : target;
+        Vector2 sideOffset = cfg.topSideOffset;
+
+        float x = top.x - offset.x + sideOffset.x;
+        float y = top.y + overlap - offset.y + cfg.topVerticalGap + sideOffset.y;
+
+        pos = new Vector3(x, y, pos.z);
+        return true;
+    }
+
+    // Пересчитывает "рядом" от ближайшего к игроку бревна той цели, что выбрана.
+    // Нужно, когда игрок стоит у длинного ряда: считаем от бревна рядом с ним,
+    // а не от центра поленницы.
+    private bool RetargetSideToNearest(PlaceableObject side, ref Vector3 pos, ref PlaceableObject sideTarget)
+    {
+        if (side == null || ghostPlaceable == null) return false;
+
+        Vector2 playerPos = transform.position;
+        PlaceableObject nearest = null;
+        float bestDist = float.MaxValue;
+
+        foreach (PlaceableObject p in PlaceableObject.Active)
+        {
+            if (p == null || p == ghostPlaceable || !p.isActiveAndEnabled) continue;
+            if (!p.acceptsSideSnap) continue;
+            if (!p.SameDirectionAs(side, side.sameDirectionAngle)) continue;
+
+            float d = (p.SnapPoint - playerPos).sqrMagnitude;
+            if (d < bestDist) { bestDist = d; nearest = p; }
+        }
+
+        if (nearest == null || nearest == sideTarget) return true;
+
+        Vector3 basePos = placementPoint != null
+            ? placementPoint.position
+            : transform.position + transform.up * placementDistance;
+
+        Vector3 newPos = pos;
+        PlaceableObject newTarget = null;
+
+        if (!ComputeSidePos(nearest, basePos, ref newPos, ref newTarget)) return true;
+
+        pos = newPos;
+        sideTarget = newTarget;
         return true;
     }
 
