@@ -241,6 +241,8 @@ MonoBehaviour:
   lengthAxis: 0
   lengthOverride: 0
   wobbleAmount: 0.05
+  firewoodPrefab: {fileID: 0}
+  firewoodCount: 2
 --- !u!114 &4427254245532439316
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -269,7 +271,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlaceableObject
   variants:
   - root: {fileID: 7309940643103296825}
-    topSnapPoint: {fileID: 0}
+    topSnapPoint: {fileID: 8575259597591296787}
     bottomSnapPoint: {fileID: 0}
   - root: {fileID: 4284152540282285313}
     topSnapPoint: {fileID: 0}
@@ -285,8 +287,8 @@ MonoBehaviour:
   sameDirectionAngle: 25
   sameColumnMode: 0
   sameColumnOverlap: 0.15
-  sideShiftSame: 0
-  sideShiftCross: 0.5
+  sideShiftSame: 0.412
+  sideShiftCross: 0.855
   sideOverhang: 0
   stackSortingStep: 100
 --- !u!1 &5419016691203279428
